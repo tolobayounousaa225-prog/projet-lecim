@@ -129,16 +129,22 @@ from .routers import (
 def _warn_if_weak_default_secrets() -> None:
     """Alerte bruyamment dans les logs si SECRET_KEY ou le mot de passe admin de
     bootstrap ont encore leur valeur par défaut (publiée en clair dans
-    .env.example) — signe que les variables d'environnement n'ont pas été
-    positionnées sur ce déploiement, ce qui permettrait de forger un jeton
-    d'authentification valide pour n'importe quel compte."""
+    .env.example), sont vides, ou trop courts pour être une vraie clé —
+    signe que les variables d'environnement n'ont pas été positionnées
+    correctement sur ce déploiement, ce qui permettrait de forger un jeton
+    d'authentification valide pour n'importe quel compte. Ne se limite pas
+    à comparer à la seule valeur par défaut connue : une bibliothèque de
+    signature JWT tierce (python-jose, CVE-2026-120459) accepte un secret
+    HMAC vide sans le rejeter, donc une variable d'environnement positionnée
+    par erreur à une chaîne vide doit être détectée ici, pas seulement
+    l'oubli pur et simple de la définir."""
     import logging
 
     logger = logging.getLogger("lecim.security")
     weak = []
-    if settings.secret_key == "changez-cette-cle-en-production":
+    if settings.secret_key == "changez-cette-cle-en-production" or len(settings.secret_key) < 32:
         weak.append("SECRET_KEY")
-    if settings.admin_bootstrap_password == "change-moi-123":
+    if settings.admin_bootstrap_password == "change-moi-123" or not settings.admin_bootstrap_password:
         weak.append("ADMIN_BOOTSTRAP_PASSWORD")
     if not weak:
         return
