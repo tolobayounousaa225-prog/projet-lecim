@@ -1,0 +1,88 @@
+{% extends "admin/base.html" %}
+{% block title %}Ma matrice d'action{% endblock %}
+{% block content %}
+<h1>Ma matrice d'action</h1>
+<p style="margin-top:-14px; color:var(--text-muted); font-size:0.9rem;">
+  Saisissez les actions qui relèvent de votre secrétariat : votre matrice se construit
+  automatiquement à partir des lignes ci-dessous. Elle est visible par le BEN pour le
+  suivi global et les rappels d'échéance.
+</p>
+
+{% if error %}<div class="error-box">{{ error }}</div>{% endif %}
+
+<div class="form-card" style="max-width:none; margin-bottom:26px;">
+  <strong style="color:var(--green-dark); display:block; margin-bottom:14px;">Ajouter une ligne</strong>
+  <form method="post" action="/admin/matrice-action/new">
+    <div class="form-group">
+      <label for="action">Action / activité à mener</label>
+      <input type="text" id="action" name="action" required maxlength="500">
+    </div>
+    <div class="form-group">
+      <label for="objectif">Objectif visé</label>
+      <input type="text" id="objectif" name="objectif" required maxlength="500">
+    </div>
+    <div class="form-group">
+      <label for="resultat_attendu">Résultat attendu / indicateur de réussite</label>
+      <input type="text" id="resultat_attendu" name="resultat_attendu" required maxlength="500">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="responsable">Responsable de l'exécution</label>
+        <input type="text" id="responsable" name="responsable" required maxlength="255" value="{{ admin.full_name }}">
+      </div>
+      <div class="form-group">
+        <label for="date_debut">Date de début (optionnel)</label>
+        <input type="date" id="date_debut" name="date_debut">
+      </div>
+      <div class="form-group">
+        <label for="echeance">Échéance</label>
+        <input type="date" id="echeance" name="echeance" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="ressources">Ressources nécessaires (optionnel)</label>
+      <input type="text" id="ressources" name="ressources" maxlength="500">
+    </div>
+    <div class="form-group">
+      <label for="observations">Observations (optionnel)</label>
+      <textarea id="observations" name="observations"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Ajouter à ma matrice</button>
+  </form>
+</div>
+
+{% if items %}
+<table>
+  <thead>
+    <tr>
+      <th>Action</th><th>Objectif</th><th>Résultat attendu</th><th>Responsable</th>
+      <th>Échéance</th><th>Statut</th><th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.action }}</td>
+      <td>{{ item.objectif }}</td>
+      <td style="color:var(--text-muted); font-size:0.85rem;">{{ item.resultat_attendu }}</td>
+      <td>{{ item.responsable }}</td>
+      <td>
+        <span class="pill {{ 'pill-red' if item.est_en_retard else 'pill-muted' }}">{{ item.echeance.strftime("%d/%m/%Y") }}</span>
+      </td>
+      <td>
+        <span class="pill {{ 'pill-green' if item.statut == 'realise' else 'pill-gold' }}">{{ item.statut_label }}</span>
+      </td>
+      <td class="actions-cell">
+        <a href="/admin/matrice-action/{{ item.id }}/edit" class="btn btn-outline btn-sm">Modifier</a>
+        <form method="post" action="/admin/matrice-action/{{ item.id }}/delete" onsubmit="return confirm('Supprimer cette ligne ?');">
+          <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state">Aucune ligne saisie pour le moment — votre matrice apparaîtra ici dès la première action ajoutée.</div>
+{% endif %}
+{% endblock %}

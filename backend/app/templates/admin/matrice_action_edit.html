@@ -1,0 +1,56 @@
+{% extends "admin/base.html" %}
+{% block title %}Modifier la ligne{% endblock %}
+{% block content %}
+<h1>Modifier la ligne</h1>
+<p style="color:var(--text-muted); margin-top:-8px;"><a href="/admin/matrice-action">&larr; Retour à ma matrice</a></p>
+
+<div class="form-card" style="max-width:none;">
+  {% if error %}<div class="error-box">{{ error }}</div>{% endif %}
+  <form method="post" action="/admin/matrice-action/{{ item.id }}/edit">
+    <div class="form-group">
+      <label for="action">Action / activité à mener</label>
+      <input type="text" id="action" name="action" required maxlength="500" value="{{ item.action }}">
+    </div>
+    <div class="form-group">
+      <label for="objectif">Objectif visé</label>
+      <input type="text" id="objectif" name="objectif" required maxlength="500" value="{{ item.objectif }}">
+    </div>
+    <div class="form-group">
+      <label for="resultat_attendu">Résultat attendu / indicateur de réussite</label>
+      <input type="text" id="resultat_attendu" name="resultat_attendu" required maxlength="500" value="{{ item.resultat_attendu }}">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="responsable">Responsable de l'exécution</label>
+        <input type="text" id="responsable" name="responsable" required maxlength="255" value="{{ item.responsable }}">
+      </div>
+      <div class="form-group">
+        <label for="date_debut">Date de début</label>
+        <input type="date" id="date_debut" name="date_debut" value="{{ item.date_debut.isoformat() if item.date_debut else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="echeance">Échéance</label>
+        <input type="date" id="echeance" name="echeance" required value="{{ item.echeance.isoformat() }}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="statut">Statut</label>
+      <select id="statut" name="statut">
+        {% for key, label in statuts.items() %}
+        <option value="{{ key }}" {% if item.statut == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="ressources">Ressources nécessaires</label>
+      <input type="text" id="ressources" name="ressources" maxlength="500" value="{{ item.ressources or '' }}">
+    </div>
+    <div class="form-group">
+      <label for="observations">Observations</label>
+      <textarea id="observations" name="observations">{{ item.observations or '' }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a href="/admin/matrice-action" class="btn btn-outline">Annuler</a>
+  </form>
+</div>
+{% endblock %}

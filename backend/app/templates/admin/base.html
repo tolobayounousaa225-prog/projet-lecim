@@ -36,6 +36,7 @@
       <a href="/admin/sondages" class="{{ 'active' if active == 'sondages' else '' }}">Sondages</a>
       <a href="/admin/idees" class="{{ 'active' if active == 'idees' else '' }}">Boîte à idées</a>
       <a href="/admin/taches" class="{{ 'active' if active == 'taches' else '' }}">Mes tâches</a>
+      <a href="/admin/matrice-action" class="{{ 'active' if active == 'matrice_action' else '' }}">Ma matrice d'action</a>
       <a href="/admin/changelog" class="{{ 'active' if active == 'changelog' else '' }}">Nouveautés de la plateforme</a>
 
       {% set vie_associative_actives = ['reunions', 'membres', 'adhesion_requests', 'cartes', 'sondages_gestion', 'executif', 'delegations', 'messagerie_delegations', 'historique', 'fondateurs', 'gouvernance', 'conseil_administration', 'historique_postes'] %}
@@ -119,10 +120,11 @@
       </details>
       {% endif %}
 
-      {% set administration_actives = ['users', 'audit', 'connexions', 'reinitialisations', 'backups', 'systeme'] %}
+      {% set administration_actives = ['users', 'audit', 'connexions', 'reinitialisations', 'backups', 'systeme', 'matrices_action'] %}
       {% if admin.is_admin %}
       <details class="nav-section" {{ "open" if active in administration_actives else "" }}>
         <summary class="nav-section-title">Administration</summary>
+        <a href="/admin/matrices-action" class="{{ 'active' if active == 'matrices_action' else '' }}">Matrices d'action du BEN{% if pending.matrices_action %}<span class="nav-badge">{{ pending.matrices_action }}</span>{% endif %}</a>
         <a href="/admin/users" class="{{ 'active' if active == 'users' else '' }}">Comptes &amp; accès</a>
         <a href="/admin/audit" class="{{ 'active' if active == 'audit' else '' }}">Journal d'audit</a>
         <a href="/admin/connexions" class="{{ 'active' if active == 'connexions' else '' }}">Journal des connexions</a>

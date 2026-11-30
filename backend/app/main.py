@@ -49,6 +49,7 @@ from .routers import (
     admin_gouvernance,
     admin_historique,
     admin_historique_postes,
+    admin_matrices_action,
     admin_messagerie,
     admin_messagerie_delegations,
     admin_newsletter,
@@ -95,6 +96,7 @@ from .routers import (
     gouvernance,
     historique,
     idees,
+    matrice_action,
     membres_bureau_public,
     news,
     newsletter_public,
@@ -404,6 +406,8 @@ app.include_router(admin_temoignages.router)
 app.include_router(admin_ressources_membres.router)
 app.include_router(espace_membre.router)
 app.include_router(admin_taches.router)
+app.include_router(matrice_action.router)
+app.include_router(admin_matrices_action.router)
 app.include_router(admin_videos.router)
 app.include_router(admin_visio.router)
 app.include_router(admin_visites.router)

@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% block title %}Matrices d'action du BEN{% endblock %}
+{% block content %}
+<h1>Matrices d'action du BEN</h1>
+<p style="margin-top:-14px; color:var(--text-muted); font-size:0.9rem;">
+  Vue d'ensemble des matrices d'action saisies par chaque secrétariat, pour le suivi global
+  et le repérage des échéances dépassées (en rouge).
+</p>
+
+{% for groupe in groupes %}
+<details class="nav-section" style="margin-bottom:14px; border:1px solid var(--border); border-radius:var(--radius); padding:0;" {{ "open" if groupe.lignes|selectattr("est_en_retard")|list else "" }}>
+  <summary class="nav-section-title" style="padding:14px 18px; cursor:pointer;">
+    {{ groupe.membre.full_name }} <span style="color:var(--text-muted); font-weight:400;">— {{ groupe.membre.poste_label }}</span>
+    {% set retards = groupe.lignes|selectattr("est_en_retard")|list %}
+    {% if retards %}<span class="pill pill-red" style="margin-left:8px;">{{ retards|length }} en retard</span>{% endif %}
+    {% if not groupe.lignes %}<span class="pill pill-muted" style="margin-left:8px;">Aucune ligne saisie</span>{% endif %}
+  </summary>
+  <div style="padding:0 18px 18px;">
+    {% if groupe.lignes %}
+    <table>
+      <thead>
+        <tr>
+          <th>Action</th><th>Objectif</th><th>Responsable</th><th>Échéance</th><th>Statut</th><th>Observations</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in groupe.lignes %}
+        <tr>
+          <td>{{ item.action }}</td>
+          <td>{{ item.objectif }}</td>
+          <td>{{ item.responsable }}</td>
+          <td><span class="pill {{ 'pill-red' if item.est_en_retard else 'pill-muted' }}">{{ item.echeance.strftime("%d/%m/%Y") }}</span></td>
+          <td><span class="pill {{ 'pill-green' if item.statut == 'realise' else 'pill-gold' }}">{{ item.statut_label }}</span></td>
+          <td style="color:var(--text-muted); font-size:0.85rem;">{{ item.observations or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--text-muted); font-size:0.9rem;">Ce membre n'a encore saisi aucune ligne d'action.</p>
+    {% endif %}
+  </div>
+</details>
+{% endfor %}
+{% endblock %}

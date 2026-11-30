@@ -295,6 +295,15 @@ class User(Base):
                 .filter(MessageDelegation.is_from_ben.is_(False), MessageDelegation.is_read_by_ben.is_(False))
                 .count()
             )
+        if self.is_admin:
+            counts["matrices_action"] = (
+                db.query(MatriceActionLigne)
+                .filter(
+                    MatriceActionLigne.statut != "realise",
+                    MatriceActionLigne.echeance < datetime.date.today(),
+                )
+                .count()
+            )
         return {k: v for k, v in counts.items() if v}
 
     @property
@@ -1799,6 +1808,53 @@ class TachePersonnelle(Base):
     # terminée — un seul e-mail au moment où l'échéance est dépassée.
     retard_rappel_envoye: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+
+
+MATRICE_ACTION_STATUTS = {
+    "non_demarre": "Non démarré",
+    "en_cours": "En cours",
+    "realise": "Réalisé",
+}
+
+
+class MatriceActionLigne(Base):
+    """Une ligne de la matrice d'action d'un membre du BEN — chaque secretariat
+    saisit les actions qui relevent de sa charge ; l'ensemble des lignes d'un
+    utilisateur constitue automatiquement sa matrice (pas d'etape de
+    "construction" separee, juste la liste assemblee). Permet au BEN un suivi
+    global et des rappels d'echeance, section par section."""
+
+    __tablename__ = "matrice_action_lignes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+
+    action: Mapped[str] = mapped_column(String(500), nullable=False)
+    objectif: Mapped[str] = mapped_column(String(500), nullable=False)
+    resultat_attendu: Mapped[str] = mapped_column(String(500), nullable=False)
+    responsable: Mapped[str] = mapped_column(String(255), nullable=False)
+    date_debut: Mapped[datetime.date | None] = mapped_column(Date, nullable=True)
+    echeance: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    statut: Mapped[str] = mapped_column(String(20), default="non_demarre")
+    ressources: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    observations: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Un seul rappel par ligne tant qu'elle n'est pas realisee, meme principe que
+    # TachePersonnelle.retard_rappel_envoye — evite de notifier chaque jour.
+    retard_rappel_envoye: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+    updated_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow
+    )
+
+    user: Mapped["User"] = relationship(foreign_keys=[user_id])
+
+    @property
+    def statut_label(self) -> str:
+        return MATRICE_ACTION_STATUTS.get(self.statut, self.statut)
+
+    @property
+    def est_en_retard(self) -> bool:
+        return self.statut != "realise" and self.echeance < datetime.date.today()
 
 
 # ---------- Membres fondateurs (site vitrine) ----------
