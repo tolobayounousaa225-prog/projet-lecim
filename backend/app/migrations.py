@@ -563,6 +563,18 @@ def run_startup_migrations() -> None:
                     "REFERENCES etablissements(id) ON DELETE SET NULL"
                 ))
 
+    if inspector.has_table("password_reset_requests"):
+        temp_password_col = next(
+            (c for c in inspector.get_columns("password_reset_requests") if c["name"] == "temp_password"),
+            None,
+        )
+        # Autorise NULL pour pouvoir effacer le mot de passe temporaire une
+        # fois utilise/communique, au lieu de le laisser en clair en base
+        # indefiniment (durcissement de securite).
+        if temp_password_col is not None and not temp_password_col["nullable"]:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE password_reset_requests ALTER COLUMN temp_password DROP NOT NULL"))
+
     Base.metadata.create_all(bind=engine)
 
     if inspector.has_table("etablissements"):

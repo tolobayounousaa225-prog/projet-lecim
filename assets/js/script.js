@@ -1,5 +1,15 @@
 var API_BASE = window.LECIM_API_BASE || "http://localhost:8000";
 
+// Anti-clickjacking : GitHub Pages ne permet pas d'envoyer l'en-tete HTTP
+// X-Frame-Options/CSP frame-ancestors (reserve a Caddy, deja en place cote
+// API) — ce garde-fou cote client (executee immediatement, pas apres
+// DOMContentLoaded) fait sortir la page d'un iframe malveillant des que le
+// script se charge, pour empecher un habillage de la vitrine (ex. faux
+// bouton "Adherer"/"Faire un don" superpose) sur un site tiers.
+if (window.top !== window.self) {
+  window.top.location = window.self.location;
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   initFlashInfoBar();
   initNavToggle();
@@ -2909,10 +2919,17 @@ function loadSondageExpress() {
           var optionId = parseInt(btn.getAttribute("data-option-id"), 10);
           fetch(API_BASE + "/api/sondages-express/" + sondage.id + "/vote", {
             method: "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ option_id: optionId }),
           })
             .then(function (res) {
+              // 409 = deja vote (cookie serveur) : on traite comme un succes,
+              // on affiche juste les resultats au lieu de l'erreur generique.
+              if (res.status === 409) {
+                localStorage.setItem(votedKey, "1");
+                return fetch(API_BASE + "/api/sondages-express/actif").then(function (r) { return r.json(); });
+              }
               if (!res.ok) throw new Error(lang === "ar" ? "خطأ" : "Erreur");
               return res.json();
             })

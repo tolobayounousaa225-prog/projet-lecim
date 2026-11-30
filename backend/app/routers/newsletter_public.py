@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from .. import models
 from ..database import get_db
+from ..rate_limit import rate_limiter
 
 router = APIRouter(prefix="/api/newsletter", tags=["newsletter"])
 
@@ -19,7 +20,7 @@ class NewsletterSubscribeIn(BaseModel):
     email: EmailStr
 
 
-@router.post("/subscribe", status_code=201)
+@router.post("/subscribe", status_code=201, dependencies=[Depends(rate_limiter("newsletter-subscribe", 5, 300))])
 def newsletter_subscribe(payload: NewsletterSubscribeIn, db: Session = Depends(get_db)):
     existing = db.query(models.NewsletterSubscriber).filter(models.NewsletterSubscriber.email == payload.email).first()
     if existing:

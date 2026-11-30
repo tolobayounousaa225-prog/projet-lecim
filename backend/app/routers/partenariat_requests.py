@@ -10,11 +10,12 @@ from sqlalchemy.orm import Session
 from .. import models, schemas
 from ..database import get_db
 from ..models import PARTENAIRE_TYPES
+from ..rate_limit import rate_limiter
 
 router = APIRouter(prefix="/api/partenariat-requests", tags=["partenariat"])
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(rate_limiter("partenariat-request", 5, 300))])
 def create_partenariat_request(payload: schemas.PartenariatRequestCreate, db: Session = Depends(get_db)):
     projet = db.get(models.Projet, payload.projet_id) if payload.projet_id else None
 

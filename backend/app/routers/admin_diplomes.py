@@ -303,14 +303,24 @@ async def diplomes_importer_process(
     except ValueError:
         return _error(["Date de délivrance invalide."])
 
-    raw = await fichier.read()
+    # Lu par blocs avec abandon des que la limite est depassee (comme
+    # storage.save_upload) plutot qu'un `await fichier.read()` d'un coup,
+    # qui chargerait entierement un fichier bien plus gros que la limite
+    # avant meme de le rejeter.
+    chunks = bytearray()
+    while True:
+        chunk = await fichier.read(1024 * 1024)
+        if not chunk:
+            break
+        chunks.extend(chunk)
+        if len(chunks) > MAX_IMPORT_FILE_BYTES:
+            return _error([
+                f"Fichier trop volumineux (maximum {MAX_IMPORT_FILE_BYTES // 1024 // 1024} Mo) — "
+                "scindez l'import en plusieurs fichiers plus petits."
+            ])
+    raw = bytes(chunks)
     if not raw:
         return _error(["Le fichier envoyé est vide."])
-    if len(raw) > MAX_IMPORT_FILE_BYTES:
-        return _error([
-            f"Fichier trop volumineux ({len(raw) / 1024 / 1024:.1f} Mo, maximum "
-            f"{MAX_IMPORT_FILE_BYTES // 1024 // 1024} Mo) — scindez l'import en plusieurs fichiers plus petits."
-        ])
 
     try:
         wb = load_workbook(io.BytesIO(raw), read_only=True, data_only=True)

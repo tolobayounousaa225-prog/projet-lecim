@@ -9,6 +9,7 @@ from .. import models, schemas
 from ..config import settings
 from ..database import get_db
 from ..deps import get_current_admin
+from ..rate_limit import rate_limiter
 
 router = APIRouter(prefix="/api/contact", tags=["contact"])
 
@@ -38,7 +39,12 @@ def _notify_by_email(message: models.ContactMessage) -> None:
         pass
 
 
-@router.post("", response_model=schemas.ContactOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=schemas.ContactOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limiter("contact-submit", 5, 300))],
+)
 def submit_contact(payload: schemas.ContactCreate, db: Session = Depends(get_db)):
     message = models.ContactMessage(**payload.model_dump())
     db.add(message)

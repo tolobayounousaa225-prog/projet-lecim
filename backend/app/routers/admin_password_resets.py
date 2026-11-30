@@ -45,5 +45,8 @@ def password_reset_dismiss(
     item = db.get(models.PasswordResetRequest, request_id)
     if item:
         item.used = True
+        # Marquer comme masque = l'admin a deja communique le mot de passe
+        # temporaire au titulaire — plus besoin de le garder en clair en base.
+        item.temp_password = None
         db.commit()
     return RedirectResponse(url="/admin/reinitialisations", status_code=status.HTTP_303_SEE_OTHER)

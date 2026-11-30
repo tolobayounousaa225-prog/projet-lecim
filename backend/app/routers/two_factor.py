@@ -3,6 +3,7 @@ obligatoire pour les comptes admin et finances (voir
 `models.User.requires_two_factor`), déclenché par `admin.login_submit` entre
 la vérification du mot de passe et l'octroi de la session complète."""
 
+import hmac
 from pathlib import Path
 
 from fastapi import APIRouter, Cookie, Depends, Form, Request
@@ -47,7 +48,7 @@ def two_factor_verify_submit(
     db: Session = Depends(get_db),
 ):
     decoded = decode_two_factor_pending_token(two_factor_pending) if two_factor_pending else None
-    if not decoded or decoded["code_hash"] != hash_otp_code(code):
+    if not decoded or not hmac.compare_digest(decoded["code_hash"], hash_otp_code(code)):
         return templates.TemplateResponse(
             request,
             "admin/two_factor_verify.html",

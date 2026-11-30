@@ -133,7 +133,7 @@ def etablissement_change_password_submit(
     user.hashed_password = hash_password(nouveau_mot_de_passe)
     db.query(models.PasswordResetRequest).filter(
         models.PasswordResetRequest.user_id == user.id, models.PasswordResetRequest.used.is_(False)
-    ).update({"used": True})
+    ).update({"used": True, "temp_password": None})
     audit.log(db, user, "update", "Mot de passe", user.id, f"{user.full_name} a changé son mot de passe")
     db.commit()
     return templates.TemplateResponse(

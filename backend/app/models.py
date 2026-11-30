@@ -1321,14 +1321,15 @@ class RapportGenere(Base):
 
 class PasswordResetRequest(Base):
     """Demande de réinitialisation de mot de passe — un mot de passe temporaire est
-    généré, envoyé par e-mail, et conservé ici en clair jusqu'à utilisation pour que
-    le secrétariat puisse le communiquer à la main si l'e-mail n'arrive pas."""
+    généré, envoyé par e-mail, et conservé ici en clair jusqu'à utilisation (ou prise
+    en charge manuelle par le secrétariat), puis effacé (mis à NULL) — jamais laissé
+    en clair en base au-delà de sa fenêtre d'usage réelle."""
 
     __tablename__ = "password_reset_requests"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    temp_password: Mapped[str] = mapped_column(String(50), nullable=False)
+    temp_password: Mapped[str | None] = mapped_column(String(50), nullable=True)
     email_sent: Mapped[bool] = mapped_column(Boolean, default=False)
     used: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime.datetime] = mapped_column(
