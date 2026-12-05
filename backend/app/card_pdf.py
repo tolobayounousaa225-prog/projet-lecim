@@ -42,6 +42,11 @@ MEMBRE_TEMPLATE_PATH = Path(__file__).resolve().parent / "static" / "img" / "car
 # n'importe qui sans authentification — inacceptable pour ce cachet officiel.
 SIGNATURE_PRESIDENT_PATH = Path(__file__).resolve().parent / "private_assets" / "signature_president.png"
 _SIGNATURE_RATIO = 599 / 411
+# Phrase arabe (+ sigle "(ليسيم)") decoupee depuis carte_membre_template.png,
+# fond transparent, texte repasse en PDF sur la carte president de bureau
+# local puisque le pipeline FPDF/Helvetica ne sait pas composer l'arabe lui-meme.
+PHRASE_AR_PATH = Path(__file__).resolve().parent / "static" / "img" / "carte_phrase_arabe.png"
+_PHRASE_AR_RATIO = 890 / 61
 PRESIDENT_NOM = "Ahmed SYLLA"
 
 
@@ -346,11 +351,9 @@ def _add_verso(pdf: FPDF, carte) -> None:
 def _add_recto_delegation(pdf: FPDF, carte, photo_bytes: bytes | None) -> None:
     """Recto des présidents de délégation régionale — modèle propre (gabarit
     fourni par l'utilisateur, "Bureau Local"), entièrement redessiné plutôt que
-    superposé sur l'image de fond nationale : liseré or/vert, bandeau de
-    catégorie, photo encadrée, nom/fonction/délégation, naissance, QR de
-    vérification. Version française uniquement (le modèle d'origine est
-    bilingue FR/AR, non reproduit ici faute de prise en charge de l'arabe
-    dans le pipeline PDF actuel)."""
+    superposé sur l'image de fond nationale : liseré or/vert, phrase arabe
+    (image découpée du gabarit membre), bandeau de catégorie, photo encadrée,
+    nom/fonction/délégation, naissance, QR de vérification."""
     pdf.add_page()
     corner_r = 3.18
 
@@ -380,6 +383,13 @@ def _add_recto_delegation(pdf: FPDF, carte, photo_bytes: bytes | None) -> None:
         "Ligue des Etablissements Confessionnels Islamiques et Madrassas",
         align="L",
     )
+
+    # Phrase arabe (identique a celle de la carte membre), dans l'espace libre
+    # entre le sous-titre francais et le bandeau de categorie.
+    if PHRASE_AR_PATH.exists():
+        phrase_h = 3.0
+        phrase_w = phrase_h * _PHRASE_AR_RATIO
+        pdf.image(str(PHRASE_AR_PATH), x=(CARD_W - phrase_w) / 2, y=8.0, w=phrase_w, h=phrase_h)
 
     ribbon_y = 12.2
     pdf.set_fill_color(*GREEN)
