@@ -408,11 +408,18 @@ def _add_recto_delegation(pdf: FPDF, carte, photo_bytes: bytes | None) -> None:
     # touchant/chevauchant legerement le bas de la photo — dessine apres la
     # photo pour rester bien visible par-dessus (PNG a canal alpha).
     if SIGNATURE_PRESIDENT_PATH.exists():
-        sig_w = 10.0
+        sig_w = 18.0
         sig_h = sig_w / _SIGNATURE_RATIO
         sig_x = photo_x + photo_w / 2 - sig_w / 2
-        sig_y = photo_y + photo_h - 3.0
+        # Ancre sur le bas (pas sur le haut de la photo) : en grandissant, le
+        # cachet mord davantage sur la photo au lieu de descendre sur le
+        # numero de carte juste en dessous.
+        sig_bottom = 44.5
+        sig_y = sig_bottom - sig_h
         pdf.image(str(SIGNATURE_PRESIDENT_PATH), x=sig_x, y=sig_y, w=sig_w, h=sig_h)
+
+    # QR de verification sur le recto (en plus du verso) — demande explicite.
+    _draw_qr_mini(pdf, carte, CARD_W - 3.5, CARD_H - 2.5, 13, caption=False)
 
     info_x, info_w = 26, CARD_W - 26 - 4
     pdf.set_text_color(*GREEN)
