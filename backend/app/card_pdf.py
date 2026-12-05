@@ -453,8 +453,17 @@ def _add_recto_delegation(pdf: FPDF, carte, photo_bytes: bytes | None) -> None:
     pdf.set_xy(info_x, fonction_y + 6.3)
     pdf.cell(info_w, 3, _safe_text(delegation_nom), align="L")
 
-    # Signature + cachet du president (remplace le QR, deplace au verso).
-    _draw_president_signature_mini(pdf, CARD_W - 3.2, CARD_H - 2.5, 15)
+    # Cachet + signature du president juste au-dessus de la photo, le bas du
+    # cachet mordant volontairement sur le haut de la photo (cachet officiel
+    # qui authentifie la photo, comme sur les cartes d'identite classiques) —
+    # dessine apres la photo pour bien se superposer par-dessus (PNG a canal
+    # alpha, pas de fond blanc disgracieux).
+    if SIGNATURE_PRESIDENT_PATH.exists():
+        sig_w = 10.0
+        sig_h = sig_w / _SIGNATURE_RATIO
+        sig_x = photo_x + photo_w / 2 - sig_w / 2
+        sig_y = ribbon_y + 3.7
+        pdf.image(str(SIGNATURE_PRESIDENT_PATH), x=sig_x, y=sig_y, w=sig_w, h=sig_h)
 
     pdf.set_font("Helvetica", "B", 6.0)
     pdf.set_text_color(*GREEN)
