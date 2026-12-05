@@ -434,7 +434,16 @@ def _add_recto_delegation(pdf: FPDF, carte, photo_bytes: bytes | None) -> None:
         pdf.cell(sig_w, 2.4, _safe_text(PRESIDENT_NOM), align="C")
 
     # QR de verification sur le recto (en plus du verso) — demande explicite.
-    _draw_qr_mini(pdf, carte, CARD_W - 3.5, CARD_H - 2.5, 13, caption=False)
+    qr_right, qr_bottom, qr_size = CARD_W - 3.5, CARD_H - 2.5, 13
+    _draw_qr_mini(pdf, carte, qr_right, qr_bottom, qr_size, caption=False)
+
+    # Numero de carte aligne sur le bord droit du QR, juste sous le bandeau
+    # de categorie — au-dessus de toutes les autres lignes (nom, naissance,
+    # fonction) donc aucun risque de collision avec elles.
+    pdf.set_font("Helvetica", "B", 4.4)
+    pdf.set_text_color(*GREEN_DARK)
+    pdf.set_xy(qr_right - 40, 16.3)
+    pdf.cell(40, 3, f"N. {carte.numero_carte or '-'}", align="R")
 
     info_x, info_w = 26, CARD_W - 26 - 4
     pdf.set_text_color(*GREEN)
@@ -484,11 +493,6 @@ def _add_recto_delegation(pdf: FPDF, carte, photo_bytes: bytes | None) -> None:
     pdf.set_font("Helvetica", "", 5.6)
     pdf.set_xy(info_x, fonction_y + 6.3)
     pdf.cell(info_w, 3, _safe_text(delegation_nom), align="L")
-
-    pdf.set_font("Helvetica", "B", 6.0)
-    pdf.set_text_color(*GREEN)
-    pdf.set_xy(6, CARD_H - 8.2)
-    pdf.cell(30, 3, f"N. {carte.numero_carte or '-'}", align="L")
 
     # Date de validite centree sur la carte (demande explicite).
     validite_w = 36.0
