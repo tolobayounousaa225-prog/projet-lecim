@@ -404,6 +404,16 @@ def _add_recto_delegation(pdf: FPDF, carte, photo_bytes: bytes | None) -> None:
         pdf.set_xy(photo_x, photo_y + photo_h / 2 - 2)
         pdf.cell(photo_w, 4, "PHOTO", align="C")
 
+    # Cachet + signature du president sous la photo, le haut du cachet
+    # touchant/chevauchant legerement le bas de la photo — dessine apres la
+    # photo pour rester bien visible par-dessus (PNG a canal alpha).
+    if SIGNATURE_PRESIDENT_PATH.exists():
+        sig_w = 10.0
+        sig_h = sig_w / _SIGNATURE_RATIO
+        sig_x = photo_x + photo_w / 2 - sig_w / 2
+        sig_y = photo_y + photo_h - 3.0
+        pdf.image(str(SIGNATURE_PRESIDENT_PATH), x=sig_x, y=sig_y, w=sig_w, h=sig_h)
+
     info_x, info_w = 26, CARD_W - 26 - 4
     pdf.set_text_color(*GREEN)
     pdf.set_font("Helvetica", "", 4.6)
@@ -452,18 +462,6 @@ def _add_recto_delegation(pdf: FPDF, carte, photo_bytes: bytes | None) -> None:
     pdf.set_font("Helvetica", "", 5.6)
     pdf.set_xy(info_x, fonction_y + 6.3)
     pdf.cell(info_w, 3, _safe_text(delegation_nom), align="L")
-
-    # Cachet + signature du president juste au-dessus de la photo, le bas du
-    # cachet mordant volontairement sur le haut de la photo (cachet officiel
-    # qui authentifie la photo, comme sur les cartes d'identite classiques) —
-    # dessine apres la photo pour bien se superposer par-dessus (PNG a canal
-    # alpha, pas de fond blanc disgracieux).
-    if SIGNATURE_PRESIDENT_PATH.exists():
-        sig_w = 10.0
-        sig_h = sig_w / _SIGNATURE_RATIO
-        sig_x = photo_x + photo_w / 2 - sig_w / 2
-        sig_y = ribbon_y + 3.7
-        pdf.image(str(SIGNATURE_PRESIDENT_PATH), x=sig_x, y=sig_y, w=sig_w, h=sig_h)
 
     pdf.set_font("Helvetica", "B", 6.0)
     pdf.set_text_color(*GREEN)
