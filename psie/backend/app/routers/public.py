@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
-from .. import adhesion, models, notifier
+from .. import adhesion, models, notifier, stats
 from ..config import settings
 from ..database import get_db
 from ..deps import get_optional_user
@@ -41,7 +41,14 @@ def vitrine_data(db: Session = Depends(get_db)):
         for n in db.query(models.Actualite).filter_by(publie=True)
         .order_by(models.Actualite.date_publication.desc(), models.Actualite.id.desc()).limit(50)
     ]
-    return JSONResponse({"membres": members, "actualites": news}, headers={"Cache-Control": "public, max-age=300"})
+    manuels = [
+        {"titre": m.titre, "matiere": m.matiere, "niveau": m.niveau, "editeur": m.editeur,
+         "date_homologation": m.date_homologation.isoformat() if m.date_homologation else None}
+        for m in db.query(models.ManuelHomologue).filter_by(actif=True).order_by(models.ManuelHomologue.titre)
+    ]
+    return JSONResponse({"membres": members, "actualites": news, "manuels_homologues": manuels,
+                         "statistiques": stats.public_summary(db)},
+                        headers={"Cache-Control": "public, max-age=300"})
 
 
 def _to_vitrine(page: str) -> RedirectResponse | None:
@@ -66,6 +73,23 @@ def public_members(request: Request, user: models.User | None = Depends(get_opti
     members = [f for f in db.query(models.Faitiere).order_by(models.Faitiere.categorie, models.Faitiere.sigle)
                if f.is_membre_actif or (f.categorie == "honneur" and f.statut == "actif")]
     return render(request, "membres_public.html", user, members=members)
+
+
+@router.get("/statistiques-publiques")
+def public_statistics(request: Request, user: models.User | None = Depends(get_optional_user),
+                      db: Session = Depends(get_db)):
+    if (r := _to_vitrine("statistiques.html")):
+        return r
+    return render(request, "statistiques_public.html", user, data=stats.public_summary(db))
+
+
+@router.get("/manuels-homologues")
+def public_manuals(request: Request, user: models.User | None = Depends(get_optional_user),
+                   db: Session = Depends(get_db)):
+    if (r := _to_vitrine("manuels.html")):
+        return r
+    manuels = db.query(models.ManuelHomologue).filter_by(actif=True).order_by(models.ManuelHomologue.titre).all()
+    return render(request, "manuels_public.html", user, manuels=manuels)
 
 
 @router.get("/actualites")

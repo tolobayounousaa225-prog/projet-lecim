@@ -54,7 +54,8 @@ def dashboard(request: Request, user: models.User = Depends(require_internal), d
 
 
 URL_OF = {"membres": "/faitieres", "adhesions": "/adhesions",
-          "finances": "/cotisations", "ecoles": "/statistiques", "documents": "/documents", "formation": "/formations", "supervision": "/supervision", "contenu": "/gestion/contenu"}
+          "finances": "/cotisations", "ecoles": "/statistiques", "documents": "/documents", "formation": "/formations",
+          "supervision": "/supervision", "contenu": "/gestion/contenu", "commissions": "/commissions"}
 
 
 # ---------- Membres (faîtières) ----------

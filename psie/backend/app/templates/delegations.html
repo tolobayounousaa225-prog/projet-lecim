@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ t('delegations_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('delegations_title') }}</h1>
+<p class="muted">{{ t('delegations_intro') }}</p>
+
+<div class="tiles">
+  <div class="tile"><div class="num">{{ data.nb_drena }}</div><div>{{ t('delegations_drena_count') }}</div></div>
+  <div class="tile"><div class="num">{{ data.nb_delegues }}</div><div>{{ t('delegations_total') }}</div></div>
+  <div class="tile"><div class="num">{{ data.nb_conflits }}</div><div>{{ t('delegations_conflicts') }}</div></div>
+</div>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>{{ t('delegations_drena') }}</th><th>{{ t('delegations_covered_by') }}</th><th>{{ t('space_delegates') }}</th></tr></thead>
+  <tbody>
+  {% for r in data.rows %}
+    <tr>
+      <td>{{ r.drena }}{% if r.en_conflit %} <span class="badge en_retard">{{ t('delegations_conflicts') }}</span>{% endif %}</td>
+      <td>{{ r.faitieres | join(', ') }}</td>
+      <td>{% for d in r.delegues %}{{ d.nom }} ({{ d.faitiere.sigle }}){% if not loop.last %}, {% endif %}{% endfor %}</td>
+    </tr>
+  {% else %}<tr><td colspan="3" class="muted">{{ t('none') }}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

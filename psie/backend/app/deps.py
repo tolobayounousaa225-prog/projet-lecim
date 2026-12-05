@@ -103,6 +103,7 @@ def require_write(section: str):
 
 
 require_adhesions_write = require_write("adhesions")
+require_commissions_write = require_write("commissions")
 
 
 def require_content_editor(user: models.User = Depends(get_current_user)) -> models.User:

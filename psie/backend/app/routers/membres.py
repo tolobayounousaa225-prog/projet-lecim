@@ -8,7 +8,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import media, models, password_reset, pdfs
+from .. import media, models, password_reset, pdfs, stats
 from ..audit import log_action
 from ..config import settings
 from ..database import get_db
@@ -25,6 +25,15 @@ MAX_REQUEST_BYTES = 20 * 1024 * 1024
 def _back(next_url: str, default: str) -> RedirectResponse:
     return RedirectResponse(next_url if next_url.startswith("/") and not next_url.startswith("//") else default,
                             status_code=303)
+
+
+# ---------- Vue consolidée (toutes faîtières) ----------
+
+@router.get("/delegations-regionales")
+def delegations_regionales(request: Request, user: models.User = Depends(require_internal), db: Session = Depends(get_db)):
+    """Délégués régionaux de toutes les faîtières, regroupés par DRENA (rubrique « membres »,
+    comme la fiche de chaque faîtière)."""
+    return render(request, "delegations.html", user, data=stats.couverture_regionale(db))
 
 
 # ---------- Pièces justificatives d'un membre ----------

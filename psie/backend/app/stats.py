@@ -117,3 +117,64 @@ def dossier(db: Session, f: models.Faitiere, annee: int) -> dict:
     ]
     done = sum(1 for _, ok, _ in steps if ok)
     return {"steps": steps, "done": done, "total": len(steps), "percent": round(100 * done / len(steps)), "row": row}
+
+
+def public_summary(db: Session, annee: int | None = None) -> dict:
+    """Statistiques agrégées, toutes faîtières confondues, pour la vitrine publique : jamais de
+    chiffre par faîtière (le comparatif détaillé reste réservé au CA, voir `finance.comparatif_faitieres`)."""
+    annee = annee or current_year()
+    rows = [r for r in all_rows(db, annee) if r["ecoles"]]
+    t = totals(rows)
+    recouvrement = finance.comparatif_faitieres(db, annee)
+    return {
+        "annee": annee,
+        "nb_faitieres": len(rows),
+        "ecoles": t["ecoles"], "eleves": t["eleves"], "personnel": t["personnel"],
+        "taux_reussite": t["taux"],
+        "taux_recouvrement": recouvrement["taux_global"],
+    }
+
+
+def couverture_scolaire(db: Session, annee: int | None = None) -> dict:
+    """« Carte » de couverture scolaire nationale : écoles affiliées regroupées par DRENA (texte
+    libre saisi par chaque faîtière, comme pour les délégués régionaux — voir `couverture_regionale`).
+    Le schéma ne contient aucune coordonnée géographique : pas de carte au sens cartographique, un
+    aperçu par DRENA en tient lieu."""
+    annee = annee or current_year()
+    sigles = {f.id: f.sigle for f in db.query(models.Faitiere)}
+    ecoles = db.query(models.Ecole).all()
+    eleves_par_ecole = {r.ecole_id: r.eleves for r in db.query(models.RecensementEcole).filter_by(annee=annee)}
+    par_drena: dict[str, list] = {}
+    for e in ecoles:
+        par_drena.setdefault(e.drena or "Non renseigné", []).append(e)
+    rows = [
+        {"drena": drena, "nb_ecoles": len(ecs), "eleves": sum(eleves_par_ecole.get(e.id, 0) for e in ecs),
+         "faitieres": sorted({sigles.get(e.faitiere_id, "?") for e in ecs})}
+        for drena, ecs in sorted(par_drena.items())
+    ]
+    return {
+        "annee": annee, "rows": rows, "nb_drena": len(rows),
+        "nb_ecoles": len(ecoles), "nb_eleves": sum(r["eleves"] for r in rows),
+    }
+
+
+def couverture_regionale(db: Session) -> dict:
+    """Vue consolidée des délégués régionaux, toutes faîtières confondues, regroupés par DRENA
+    (texte libre saisi par chaque faîtière : aucune liste officielle des 41 DRENA n'est imposée ici).
+    Signale les DRENA renseignées par plus d'une faîtière, à faire trancher par le CA."""
+    deleg = (db.query(models.DelegueRegional).join(models.Faitiere)
+             .order_by(models.DelegueRegional.drena, models.Faitiere.sigle).all())
+    par_drena: dict[str, list] = {}
+    for d in deleg:
+        par_drena.setdefault(d.drena, []).append(d)
+    rows = [
+        {"drena": drena, "delegues": dels, "faitieres": sorted({d.faitiere.sigle for d in dels}),
+         "en_conflit": len({d.faitiere_id for d in dels}) > 1}
+        for drena, dels in sorted(par_drena.items())
+    ]
+    return {
+        "rows": rows,
+        "nb_drena": len(rows),
+        "nb_conflits": sum(1 for r in rows if r["en_conflit"]),
+        "nb_delegues": len(deleg),
+    }

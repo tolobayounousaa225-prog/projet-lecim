@@ -18,7 +18,7 @@
     </div>
     {% if user.can('membres') or user.can('adhesions') %}
     <div class="nav-group"><h2>{{ t('nav_group_members') }}</h2>
-      {% if user.can('membres') %}{{ nav_item('/faitieres', t('nav_members'), '/faitieres') }}{{ nav_item('/mandats', t('nav_mandates'), '/mandats') }}{% endif %}
+      {% if user.can('membres') %}{{ nav_item('/faitieres', t('nav_members'), '/faitieres') }}{{ nav_item('/mandats', t('nav_mandates'), '/mandats') }}{{ nav_item('/delegations-regionales', t('nav_delegations'), '/delegations-regionales') }}{% endif %}
       {% if user.can('adhesions') %}{{ nav_item('/adhesions', t('nav_adhesions'), '/adhesions') }}{% endif %}
     </div>
     {% endif %}
@@ -34,15 +34,19 @@
     {% if user.can('formation') %}
     <div class="nav-group"><h2>{{ t('nav_training') }}</h2>{{ nav_item('/formations', t('fm_title'), '/formations') }}</div>
     {% endif %}
+    {% if user.can('commissions') %}
+    <div class="nav-group"><h2>{{ t('nav_group_commissions') }}</h2>{{ nav_item('/commissions', t('nav_commissions'), '/commissions') }}</div>
+    {% endif %}
     {% if user.can('ecoles') or user.can('membres') %}
     <div class="nav-group"><h2>{{ t('nav_group_federations') }}</h2>
       {% if user.can('ecoles') %}{{ nav_item('/statistiques', t('nav_stats'), '/statistiques') }}{% endif %}
-      {% if user.can('membres') %}{{ nav_item('/annonces', t('nav_announcements'), '/annonces') }}{{ nav_item('/demandes', t('nav_requests'), '/demandes') }}{% endif %}
+      {% if user.can('membres') %}{{ nav_item('/annonces', t('nav_announcements'), '/annonces') }}{{ nav_item('/demandes', t('nav_requests'), '/demandes') }}{{ nav_item('/consultations', t('nav_consultations'), '/consultations') }}{% endif %}
     </div>
     {% endif %}
     {% if user.can('finances') %}
     <div class="nav-group"><h2>{{ t('nav_group_finance') }}</h2>
       {{ nav_item('/cotisations', t('nav_dues'), '/cotisations') }}
+      {{ nav_item('/cotisations/comparatif', t('nav_comparatif'), '/cotisations/comparatif') }}
       {{ nav_item('/appels', t('nav_calls'), '/appels') }}
       {{ nav_item('/finances', t('nav_finances'), '/finances') }}
     </div>
@@ -69,6 +73,7 @@
       {{ nav_item('/formations', t('fm_title'), '/formations') }}
       {{ nav_item('/annonces', t('nav_announcements'), '/annonces') }}
       {{ nav_item('/demandes', t('nav_requests'), '/demandes') }}
+      {{ nav_item('/consultations', t('nav_consultations'), '/consultations') }}
     </div>
   {% endif %}
 {% endmacro %}
@@ -129,6 +134,8 @@
     <a href="/">{{ t('nav_home') }}</a>
     <a href="/apropos">{{ t('nav_about') }}</a>
     <a href="/membres">{{ t('nav_public_members') }}</a>
+    <a href="/manuels-homologues">{{ t('nav_public_manuals') }}</a>
+    <a href="/statistiques-publiques">{{ t('nav_public_stats') }}</a>
     <a href="/actualites">{{ t('nav_news') }}</a>
     <a href="/adhesion">{{ t('nav_join') }}</a>
   </nav>

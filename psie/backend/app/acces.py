@@ -24,6 +24,7 @@ SECTIONS = {
     "formation": ("Formation", "التكوين", "Formations et sessions, inscriptions du personnel des faîtières, présence, certificats."),
     "supervision": ("Supervision des comptes", "متابعة الحسابات", "Lecture : voir l'activité de chaque compte. Modification : en plus, consulter l'espace d'un compte en lecture seule (voir ce qu'il voit)."),
     "contenu": ("Contenu du site", "محتوى الموقع", "Actualités, équipe, partenaires, documents publics du site vitrine."),
+    "commissions": ("Commissions CNECI/CNVSP", "لجنتا الامتحانات والمناهج", "Calendrier des examens et concours de la CNECI, liste des manuels homologués par la CNVSP."),
 }
 SECTION_KEYS = tuple(SECTIONS)
 
@@ -33,29 +34,31 @@ ADMIN_ONLY_PREFIXES = ("/users", "/audit", "/acces")
 # Valeurs par défaut : chaque secrétariat ne voit que ce qui le concerne.
 DEFAULTS: dict[str, dict[str, int]] = {
     # L'administrateur technique n'a pas accès aux finances par défaut (principe de séparation des fonctions).
-    "admin": {"supervision": 2, "formation": 1, "documents": 2, "ecoles": 1, "membres": 2, "adhesions": 2, "contenu": 2},
-    "den": {"supervision": 2, "formation": 2, "documents": 2, "ecoles": 2, "membres": 2, "adhesions": 2, "finances": 1},
-    "secretaire": {"formation": 2, "documents": 2, "ecoles": 2, "membres": 2, "adhesions": 2},
+    "admin": {"supervision": 2, "formation": 1, "documents": 2, "ecoles": 1, "membres": 2, "adhesions": 2, "contenu": 2, "commissions": 1},
+    "den": {"supervision": 2, "formation": 2, "documents": 2, "ecoles": 2, "membres": 2, "adhesions": 2, "finances": 1, "commissions": 2},
+    "secretaire": {"formation": 2, "documents": 2, "ecoles": 2, "membres": 2, "adhesions": 2, "commissions": 1},
     "finances": {"documents": 1, "ecoles": 1, "finances": 2, "membres": 1},
     "communication": {"documents": 1, "contenu": 2},
-    "formation": {"formation": 2, "documents": 1, "ecoles": 2},
-    "examens": {"formation": 1, "documents": 1, "ecoles": 2},
+    "formation": {"formation": 2, "documents": 1, "ecoles": 2, "commissions": 2},
+    "examens": {"formation": 1, "documents": 1, "ecoles": 2, "commissions": 2},
     "ressources": {"documents": 1, "ecoles": 1},
-    "administrateur_ca": {"formation": 1, "documents": 1, "ecoles": 1, "membres": 1, "adhesions": 1, "finances": 1},
+    "administrateur_ca": {"formation": 1, "documents": 1, "ecoles": 1, "membres": 1, "adhesions": 1, "finances": 1, "commissions": 1},
     "commissaire": {"documents": 1, "finances": 1},
 }
 
 # Début de chemin -> rubrique. Une adresse hors de cette liste est accessible à tout compte connecté.
 _PREFIXES = (
     ("/faitieres", "membres"), ("/registre-membres.pdf", "membres"), ("/pieces", "membres"), ("/mandats", "membres"),
+    ("/delegations-regionales", "membres"),
     ("/adhesions", "adhesions"),
     ("/cotisations", "finances"), ("/echeances", "finances"), ("/paiements", "finances"), ("/appels", "finances"),
     ("/finances", "finances"), ("/depenses", "finances"), ("/justificatifs", "finances"), ("/recettes", "finances"),
     ("/dons", "finances"), ("/budget", "finances"), ("/etat-financier", "finances"), ("/rapports-cc", "finances"),
     ("/statistiques", "ecoles"), ("/ecoles", "ecoles"), ("/bilans", "ecoles"),
     ("/documents", "documents"), ("/courrier", "documents"), ("/conventions", "documents"), ("/signatures", "documents"), ("/formations", "formation"), ("/supervision", "supervision"),
-    ("/annonces", "membres"), ("/demandes", "membres"),
+    ("/annonces", "membres"), ("/demandes", "membres"), ("/consultations", "membres"),
     ("/gestion", "contenu"),
+    ("/commissions", "commissions"),
 )
 _ECOLES_PATH = re.compile(r"/faitieres/\d+/(ecoles|statistiques|export-ecoles\.csv)(/.*)?")
 _FINANCE_DOCS = re.compile(r"/faitieres/\d+/(attestation|releve)\.pdf")

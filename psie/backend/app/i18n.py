@@ -4,6 +4,7 @@ Les traductions arabes sont une première version à faire relire par un locuteu
 avant mise en ligne. Une clé absente retombe sur le français, puis sur la clé elle-même.
 """
 
+from .commissions_texts import COMMISSIONS_TEXTS
 from .documents_texts import DOCUMENTS_LABELS, DOCUMENTS_TEXTS
 from .ecoles_texts import ECOLES_LABELS, ECOLES_TEXTS
 from .public_texts import PUBLIC_TEXTS
@@ -159,6 +160,14 @@ TEXTS: dict[str, dict[str, str]] = {
     "total_paid": {"fr": "Total encaissé", "ar": "المجموع المحصل"},
     "recovery_rate": {"fr": "Taux de recouvrement", "ar": "نسبة التحصيل"},
     "late_count": {"fr": "En retard", "ar": "متأخرة"},
+    "nav_comparatif": {"fr": "Comparatif faîtières", "ar": "مقارنة بين المنظمات"},
+    "comparatif_title": {"fr": "Comparatif des faîtières", "ar": "مقارنة بين المنظمات الأعضاء"},
+    "comparatif_intro": {
+        "fr": "Toutes les échéances de l'année (cotisation annuelle, droit d'adhésion, appels exceptionnels), faîtière par faîtière.",
+        "ar": "جميع استحقاقات السنة (الاشتراك السنوي، حق الانتساب، النداءات الاستثنائية) لكل منظمة على حدة.",
+    },
+    "schedules_count": {"fr": "Échéances", "ar": "عدد الاستحقاقات"},
+    "global_rate": {"fr": "Taux global", "ar": "النسبة العامة"},
     "up_to_date": {"fr": "À jour", "ar": "مسددة"},
     "remaining": {"fr": "Reste à encaisser", "ar": "المتبقي للتحصيل"},
     "annual_amount": {"fr": "Montant de la cotisation annuelle", "ar": "مبلغ الاشتراك السنوي"},
@@ -230,6 +239,7 @@ TEXTS: dict[str, dict[str, str]] = {
 TEXTS.update(PUBLIC_TEXTS)
 TEXTS.update(ECOLES_TEXTS)
 TEXTS.update(DOCUMENTS_TEXTS)
+TEXTS.update(COMMISSIONS_TEXTS)
 
 
 def translate(key: str, lang: str) -> str:

@@ -249,6 +249,37 @@ def situation(db: Session, annee: int) -> dict:
     }
 
 
+def comparatif_faitieres(db: Session, annee: int) -> dict:
+    """Vue consolidée pour le CA : une ligne par faîtière active, toutes les échéances de
+    l'année confondues (annuelle, adhésion, exceptionnelle), pour comparer en un coup d'œil."""
+    faitieres = [f for f in db.query(models.Faitiere).order_by(models.Faitiere.sigle).all() if f.is_membre_actif]
+    rows = []
+    for f in faitieres:
+        echeances = db.query(models.Echeance).filter_by(faitiere_id=f.id, annee=annee).all()
+        du = sum(e.montant_du for e in echeances if not e.exoneree)
+        paye = sum(e.montant_paye for e in echeances if not e.exoneree)
+        rows.append({
+            "faitiere": f,
+            "sigle": f.sigle,
+            "du": du,
+            "paye": paye,
+            "solde": sum(e.solde for e in echeances),
+            "taux": round(100 * paye / du) if du else 0,
+            "nb_echeances": len(echeances),
+            "nb_retard": sum(1 for e in echeances if e.statut == "en_retard"),
+        })
+    total_du = sum(r["du"] for r in rows)
+    total_paye = sum(r["paye"] for r in rows)
+    return {
+        "annee": annee,
+        "rows": rows,
+        "total_du": total_du,
+        "total_paye": total_paye,
+        "total_solde": sum(r["solde"] for r in rows),
+        "taux_global": round(100 * total_paye / total_du) if total_du else 0,
+    }
+
+
 def situation_csv(data: dict) -> str:
     out = io.StringIO()
     writer = csv.writer(out)

@@ -98,6 +98,37 @@ def test_report_workflow_propose_then_validate_or_fix(db, two):
     assert rep.post(base, data={"annee": str(YEAR), "resume": "Retouche", "action": "soumettre"}).status_code == 400   # figé une fois validé
 
 
+def test_national_coverage_map_groups_schools_by_drena(db, two):
+    from app import stats
+
+    a, b = two
+    school(client_for("rep-a@psie.ci"), a, nom="École Al Amine", drena="Abidjan 1")
+    school(client_for("rep-b@psie.ci"), b, nom="École Nour", drena="Abidjan 1")      # même DRENA, autre faîtière
+    school(client_for("rep-a@psie.ci"), a, nom="École Bouaké", drena="Bouaké")
+    e = db.query(models.Ecole).filter_by(nom="École Al Amine").one()
+    census(client_for("rep-a@psie.ci"), a, e, eleves="150")
+
+    data = stats.couverture_scolaire(db, YEAR)
+    by_drena = {r["drena"]: r for r in data["rows"]}
+    assert by_drena["Abidjan 1"]["nb_ecoles"] == 2 and set(by_drena["Abidjan 1"]["faitieres"]) == {"LECIM", "IQRA"}
+    assert by_drena["Abidjan 1"]["eleves"] == 150                   # seule l'école recensée compte
+    assert by_drena["Bouaké"]["nb_ecoles"] == 1 and by_drena["Bouaké"]["faitieres"] == ["LECIM"]
+    assert data["nb_drena"] == 2 and data["nb_ecoles"] == 3 and data["nb_eleves"] == 150
+
+    make_user(db, "den@psie.ci", "den")
+    page = client_for("den@psie.ci").get("/statistiques/couverture")
+    assert page.status_code == 200 and "Abidjan 1" in page.text and "Bouaké" in page.text
+
+
+def test_national_coverage_map_access_rules(db, two):
+    make_user(db, "den@psie.ci", "den")
+    make_user(db, "com@psie.ci", "communication")
+    a, _ = two
+    assert client_for("den@psie.ci").get("/statistiques/couverture").status_code == 200
+    assert client_for("com@psie.ci").get("/statistiques/couverture").status_code == 403    # pas la rubrique « écoles »
+    assert client_for("rep-a@psie.ci").get("/statistiques/couverture").status_code == 403  # pas un organe interne
+
+
 def test_secretariats_follow_the_access_grid(db, two):
     a, _ = two
     school(client_for("rep-a@psie.ci"), a)

@@ -10,7 +10,41 @@ ECOLES_TEXTS = {
     "nav_stats": _t("Statistiques", "الإحصائيات"),
     "nav_announcements": _t("Annonces", "الإعلانات"),
     "nav_requests": _t("Demandes", "الطلبات"),
+    "nav_consultations": _t("Consultations", "الاستشارات"),
+    "consultations_title": _t("Consultations des faîtières", "استشارات المنظمات"),
+    "consultations_intro": _t(
+        "Avis rapide des faîtières sur un sujet précis, hors cadre de l'Assemblée Générale : pas de "
+        "quorum, pas de procès-verbal. Une réponse par faîtière, remplaçable tant que la consultation "
+        "reste ouverte.",
+        "رأي سريع للمنظمات حول موضوع محدد، خارج إطار الجمعية العامة: لا نصاب قانوني ولا محضر. رد واحد "
+        "لكل منظمة، قابل للتعديل ما دامت الاستشارة مفتوحة.",
+    ),
+    "consultation_new": _t("Nouvelle consultation", "استشارة جديدة"),
+    "consultation_title_label": _t("Titre", "العنوان"),
+    "consultation_description": _t("Description", "الوصف"),
+    "consultation_options": _t("Options (une par ligne, facultatif — vide = réponse libre)", "الخيارات (واحد في كل سطر، اختياري — فارغ يعني رداً حراً)"),
+    "consultation_answer": _t("Votre réponse", "ردكم"),
+    "consultation_comment": _t("Commentaire (facultatif)", "تعليق (اختياري)"),
+    "consultation_answered": _t("Déjà répondu", "تم الرد"),
+    "consultation_answers_count": _t("Réponses reçues", "الردود المستلمة"),
+    "consultation_close": _t("Clôturer", "إغلاق"),
+    "consultation_reopen": _t("Rouvrir", "إعادة فتح"),
+    "consultation_none": _t("Aucune consultation pour le moment.", "لا توجد استشارة حاليا."),
+    "consultation_closed_notice": _t("Cette consultation est clôturée.", "هذه الاستشارة مغلقة."),
     "nav_group_federations": _t("Suivi des faîtières", "متابعة المنظمات"),
+    "nav_delegations": _t("Délégations régionales", "المندوبيات الجهوية"),
+    "delegations_title": _t("Couverture régionale", "التغطية الجهوية"),
+    "delegations_intro": _t(
+        "Délégués régionaux de toutes les faîtières, regroupés par DRENA (saisie libre par chaque faîtière). "
+        "Une DRENA renseignée par plusieurs faîtières est signalée : à faire trancher par le Conseil d'Administration.",
+        "مندوبو جميع المنظمات، مجمّعون حسب المديرية الجهوية (نص حر تدخله كل منظمة). "
+        "المديرية التي تذكرها أكثر من منظمة تُشار: يرجع أمرها إلى مجلس الإدارة.",
+    ),
+    "delegations_drena_count": _t("DRENA renseignées", "المديريات المسجلة"),
+    "delegations_conflicts": _t("À arbitrer (plusieurs faîtières)", "تحتاج تحكيمًا (أكثر من منظمة)"),
+    "delegations_total": _t("Délégués au total", "إجمالي المندوبين"),
+    "delegations_drena": _t("DRENA", "المديرية الجهوية"),
+    "delegations_covered_by": _t("Faîtière(s)", "المنظمة (المنظمات)"),
     "e_year": _t("Année", "السنة"), "e_level": _t("Niveau", "المستوى"), "e_locality": _t("Localité", "المنطقة"),
     "e_director": _t("Directeur / directrice", "المدير"), "e_list": _t("Liste des écoles affiliées", "قائمة المدارس المنتسبة"),
     "e_export": _t("Exporter (Excel/CSV)", "تصدير (Excel/CSV)"),

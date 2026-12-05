@@ -34,6 +34,16 @@ def overview(request: Request, annee: int | None = None, user: models.User = Dep
                   exams=stats.exam_breakdown(db, annee), evolution=stats.evolution(db), show_dues=user.can_view_finances)
 
 
+@router.get("/statistiques/couverture")
+def coverage_map(request: Request, annee: int | None = None, user: models.User = Depends(get_current_user),
+                 db: Session = Depends(get_db)):
+    """« Carte » de couverture scolaire nationale, toutes faîtières confondues, regroupée par DRENA."""
+    if not user.is_internal or not user.can("ecoles"):
+        raise HTTPException(status_code=403, detail="Cette rubrique ne fait pas partie de votre espace")
+    annee = _year(annee)
+    return render(request, "couverture_scolaire.html", user, data=stats.couverture_scolaire(db, annee), annee=annee, years=stats.years(db))
+
+
 @router.get("/statistiques.csv")
 def overview_csv(annee: int | None = None, user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
     if not user.is_internal or not user.can("ecoles"):

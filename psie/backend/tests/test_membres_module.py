@@ -261,3 +261,32 @@ def test_users_page_shows_last_login_and_secretariat_labels(db, setup):
 
 def test_register_link_is_on_the_members_page(db, setup):
     assert "/registre-membres.pdf" in client_for("den@psie.ci").get("/faitieres").text
+
+
+# ---------------------------------------------------------------- délégations régionales (vue consolidée)
+
+def test_delegations_page_groups_by_drena_and_flags_conflicts(db, setup):
+    a, b = setup
+    db.add_all([
+        models.DelegueRegional(faitiere_id=a.id, nom="Koné Ali", drena="Abidjan 1"),
+        models.DelegueRegional(faitiere_id=b.id, nom="Traoré Awa", drena="Abidjan 1"),      # même DRENA : conflit
+        models.DelegueRegional(faitiere_id=a.id, nom="Diabaté Omar", drena="Bouaké"),       # seule la LECIM
+    ])
+    db.commit()
+    page = client_for("den@psie.ci").get("/delegations-regionales")
+    assert page.status_code == 200
+    body = page.text
+    assert "Abidjan 1" in body and "Bouaké" in body and "Koné Ali" in body
+    from app import stats
+    data = stats.couverture_regionale(db)
+    by_drena = {r["drena"]: r for r in data["rows"]}
+    assert by_drena["Abidjan 1"]["en_conflit"] is True and set(by_drena["Abidjan 1"]["faitieres"]) == {"LECIM", "IQRA"}
+    assert by_drena["Bouaké"]["en_conflit"] is False
+    assert data["nb_conflits"] == 1 and data["nb_drena"] == 2 and data["nb_delegues"] == 3
+
+
+def test_delegations_page_access_rules(db, setup, anon):
+    assert client_for("den@psie.ci").get("/delegations-regionales").status_code == 200
+    assert client_for("exam@psie.ci").get("/delegations-regionales").status_code == 403    # pas la rubrique « membres »
+    assert client_for("rep-a@psie.ci").get("/delegations-regionales").status_code == 403    # pas un organe interne
+    assert anon.get("/delegations-regionales").status_code == 303

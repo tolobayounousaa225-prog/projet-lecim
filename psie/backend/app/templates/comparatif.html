@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_comparatif') }}{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>{{ t('comparatif_title') }} {{ annee }}</h1>
+  <form method="get" class="inline"><input type="number" name="annee" value="{{ annee }}" min="2000" max="2100" style="width:6em" aria-label="{{ t('e_year') }}"> <button class="btn">OK</button></form>
+</div>
+<p class="muted">{{ t('comparatif_intro') }}</p>
+
+<div class="tiles">
+  <div class="tile"><div class="num">{{ fcfa(data.total_du) }}</div><div>{{ t('total_due') }}</div></div>
+  <div class="tile"><div class="num">{{ fcfa(data.total_paye) }}</div><div>{{ t('total_paid') }}</div></div>
+  <div class="tile"><div class="num">{{ fcfa(data.total_solde) }}</div><div>{{ t('balance') }}</div></div>
+  <div class="tile"><div class="num">{{ data.taux_global }} %</div><div>{{ t('global_rate') }}</div></div>
+</div>
+
+{% if data.rows %}
+<div>{{ charts.bars_from(data.rows, 'sigle', 'taux', t('recovery_rate'), ' %') }}</div>
+{% endif %}
+
+<div class="table-wrap"><table>
+  <thead><tr><th>{{ t('acronym') }}</th><th>{{ t('due') }}</th><th>{{ t('paid') }}</th><th>{{ t('balance') }}</th>
+    <th>{{ t('recovery_rate') }}</th><th>{{ t('schedules_count') }}</th><th>{{ t('late_count') }}</th></tr></thead>
+  <tbody>
+  {% for r in data.rows %}
+    <tr><td><a href="/faitieres/{{ r.faitiere.id }}">{{ r.faitiere.sigle }}</a></td>
+      <td>{{ fcfa(r.du) }}</td><td>{{ fcfa(r.paye) }}</td><td>{{ fcfa(r.solde) }}</td>
+      <td>{{ r.taux }} %</td><td>{{ r.nb_echeances }}</td>
+      <td>{% if r.nb_retard %}<span class="badge en_retard">{{ r.nb_retard }}</span>{% else %}0{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">{{ t('none') }}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

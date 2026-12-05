@@ -31,7 +31,8 @@ def test_no_back_link_when_there_is_no_vitrine(anon):
 
 
 @pytest.mark.parametrize("path,target", [("/apropos", "apropos.html"), ("/membres", "membres.html"), ("/actualites", "actualites.html"),
-                                         ("/actualites/7", "actualite.html?id=7")])
+                                         ("/actualites/7", "actualite.html?id=7"), ("/manuels-homologues", "manuels.html"),
+                                         ("/statistiques-publiques", "statistiques.html")])
 def test_duplicated_public_pages_send_visitors_to_the_vitrine(anon, vitrine, path, target):
     r = anon.get(path)
     assert r.status_code == 302 and r.headers["location"] == f"https://vitrine.example.org/PSIE/{target}"

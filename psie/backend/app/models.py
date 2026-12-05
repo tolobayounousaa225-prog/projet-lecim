@@ -950,6 +950,8 @@ class DelegueRegional(Base):
     email: Mapped[str | None] = mapped_column(String(255), nullable=True)
     created_at: Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.utcnow)
 
+    faitiere: Mapped["Faitiere"] = relationship()
+
 
 class Ecole(Base):
     """Établissement d'une faîtière."""
@@ -1459,3 +1461,101 @@ class AccesUtilisateur(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     section: Mapped[str] = mapped_column(String(20), nullable=False)
     niveau: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+# --- Commissions techniques (CNECI, CNVSP) ---------------------------------------------------
+
+TYPES_EXAMEN = {"examen": "Examen", "concours": "Concours"}
+STATUTS_EXAMEN = {"prevu": "Prévu", "clos": "Clos"}
+
+
+class ExamenCNECI(Base):
+    """Examen ou concours islamique à grand tirage organisé par la CNECI (calendrier, pas les
+    résultats d'une école : voir `ResultatExamen` pour cela)."""
+
+    __tablename__ = "examens_cneci"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    intitule: Mapped[str] = mapped_column(String(255), nullable=False)
+    type: Mapped[str] = mapped_column(String(20), default="examen")
+    niveau: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    date_debut: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    date_fin: Mapped[datetime.date | None] = mapped_column(Date, nullable=True)
+    lieu: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    statut: Mapped[str] = mapped_column(String(20), default="prevu")
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+
+    @property
+    def type_label(self) -> str:
+        return TYPES_EXAMEN.get(self.type, self.type)
+
+    @property
+    def statut_label(self) -> str:
+        return STATUTS_EXAMEN.get(self.statut, self.statut)
+
+
+class ManuelHomologue(Base):
+    """Manuel scolaire homologué par la CNVSP : liste publique une fois actif."""
+
+    __tablename__ = "manuels_homologues"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    titre: Mapped[str] = mapped_column(String(255), nullable=False)
+    matiere: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    niveau: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    editeur: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    date_homologation: Mapped[datetime.date | None] = mapped_column(Date, nullable=True)
+    reference_decision: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    actif: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+
+
+# --- Consultation légère entre faîtières (sondage simple, hors AG) -----------------------------
+
+STATUTS_CONSULTATION = {"ouverte": "Ouverte", "cloturee": "Clôturée"}
+
+
+class Consultation(Base):
+    """Sondage simple de la PSIE vers les faîtières (avis rapide), hors cadre de l'AG : pas de
+    quorum, pas de procès-verbal, une réponse par faîtière."""
+
+    __tablename__ = "consultations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    titre: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    options: Mapped[str | None] = mapped_column(Text, nullable=True)   # une option par ligne ; vide = réponse libre
+    statut: Mapped[str] = mapped_column(String(20), default="ouverte")
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+
+    reponses: Mapped[list["ReponseConsultation"]] = relationship(cascade="all, delete-orphan", order_by="ReponseConsultation.id")
+
+    @property
+    def statut_label(self) -> str:
+        return STATUTS_CONSULTATION.get(self.statut, self.statut)
+
+    @property
+    def options_list(self) -> list[str]:
+        return [o.strip() for o in (self.options or "").splitlines() if o.strip()]
+
+
+class ReponseConsultation(Base):
+    """Réponse d'une faîtière à une consultation : une seule par faîtière (remplacée si elle
+    répond à nouveau tant que la consultation reste ouverte)."""
+
+    __tablename__ = "reponses_consultation"
+    __table_args__ = (UniqueConstraint("consultation_id", "faitiere_id", name="uq_reponse_consultation_faitiere"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    consultation_id: Mapped[int] = mapped_column(ForeignKey("consultations.id", ondelete="CASCADE"), index=True, nullable=False)
+    faitiere_id: Mapped[int] = mapped_column(ForeignKey("faitieres.id", ondelete="CASCADE"), index=True, nullable=False)
+    reponse: Mapped[str] = mapped_column(Text, nullable=False)
+    commentaire: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+    updated_at: Mapped[datetime.datetime | None] = mapped_column(DateTime, nullable=True)
+
+    faitiere: Mapped["Faitiere"] = relationship()

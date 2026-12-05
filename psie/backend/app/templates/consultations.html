@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ t('consultations_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('consultations_title') }}</h1>
+<p class="muted">{{ t('consultations_intro') }}</p>
+{% for c in items %}
+<article class="card">
+  <div class="row"><h2>{{ c.titre }}</h2><span class="badge {{ c.statut }}">{{ c.statut_label }}</span></div>
+  <p class="muted">{{ c.created_at.strftime('%d/%m/%Y') }}</p>
+  {% if c.description %}<p class="multiline">{{ c.description }}</p>{% endif %}
+
+  {% if can_write %}
+  <p class="muted">{{ t('consultation_answers_count') }} : {{ reponses.get(c.id, {}) | length }} / {{ faitieres | length }}</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{{ t('nav_members') }}</th><th>{{ t('consultation_answer') }}</th><th>{{ t('consultation_comment') }}</th></tr></thead>
+    <tbody>
+    {% for f in faitieres %}
+      {% set r = reponses.get(c.id, {}).get(f.id) %}
+      <tr><td>{{ f.sigle }}</td><td>{{ r.reponse if r else '—' }}</td><td>{{ r.commentaire if r and r.commentaire else '—' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <form method="post" action="/consultations/{{ c.id }}/statut">
+    {% if c.statut == 'ouverte' %}<input type="hidden" name="statut" value="cloturee"><button class="btn small secondary">{{ t('consultation_close') }}</button>
+    {% else %}<input type="hidden" name="statut" value="ouverte"><button class="btn small secondary">{{ t('consultation_reopen') }}</button>{% endif %}
+  </form>
+  {% elif not user.is_internal %}
+    {% set mine_r = mine.get(c.id) %}
+    {% if c.statut != 'ouverte' %}
+      <p class="muted">{{ t('consultation_closed_notice') }}</p>
+      {% if mine_r %}<p><strong>{{ t('consultation_answer') }}</strong> : {{ mine_r.reponse }}</p>{% endif %}
+    {% else %}
+    <form method="post" action="/consultations/{{ c.id }}/repondre" class="grid">
+      {% if c.options_list %}
+      <label>{{ t('consultation_answer') }} *<select name="reponse" required>
+        {% for o in c.options_list %}<option value="{{ o }}"{% if mine_r and mine_r.reponse == o %} selected{% endif %}>{{ o }}</option>{% endfor %}
+      </select></label>
+      {% else %}
+      <label>{{ t('consultation_answer') }} *<textarea name="reponse" rows="2" required>{{ mine_r.reponse if mine_r else '' }}</textarea></label>
+      {% endif %}
+      <label>{{ t('consultation_comment') }}<textarea name="commentaire" rows="2">{{ mine_r.commentaire if mine_r and mine_r.commentaire else '' }}</textarea></label>
+      <div><button class="btn">{{ t('save') }}</button>{% if mine_r %} {{ t('consultation_answered') }}{% endif %}</div>
+    </form>
+    {% endif %}
+  {% endif %}
+</article>
+{% else %}<p class="card muted">{{ t('consultation_none') }}</p>{% endfor %}
+
+{% if can_write %}
+<section class="card">
+  <h2>{{ t('consultation_new') }}</h2>
+  <form method="post" action="/consultations" class="stack">
+    <label>{{ t('consultation_title_label') }} *<input name="titre" required maxlength="255"></label>
+    <label>{{ t('consultation_description') }}<textarea name="description" rows="3"></textarea></label>
+    <label>{{ t('consultation_options') }}<textarea name="options" rows="3"></textarea></label>
+    <div><button class="btn">{{ t('save') }}</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

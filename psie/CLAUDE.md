@@ -1,0 +1,100 @@
+# PSIE — notes pour Claude Code
+
+Ce fichier résume le projet PSIE pour reprendre le travail sans tout ré-explorer. Il est mis à jour
+après chaque étape importante (nouvelle fonctionnalité livrée, décision d'architecture, correctif
+notable). Pour le détail fonctionnel complet, voir [`../PSIE_CAHIER_DES_CHARGES.md`](../PSIE_CAHIER_DES_CHARGES.md)
+et [`README.md`](README.md) ; pour l'architecture technique, [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Le projet
+
+PSIE = Plateforme des Structures Islamiques d'Éducation, organisation faîtière au-dessus de 6
+faîtières fondatrices (OEECI, LECIM, IQRA, CHERIFLA, AL HIKMA, HINNEH). Démarré en 2026-11 sur le
+modèle du code de la LECIM (même dépôt GitHub `projet-lecim`, dossier `psie/`), mais c'est un
+**projet autonome** : sa propre base de données, sa propre configuration, destiné à être déplacé
+dans son propre dépôt/déploiement plus tard. **Ne jamais mélanger avec le code LECIM racine**
+(`backend/` à la racine du dépôt).
+
+## Architecture
+
+- **Backend** : FastAPI + SQLAlchemy 2 + Alembic (migrations versionnées, une par évolution de
+  schéma). Pages rendues côté serveur en Jinja2 (pas de SPA/JS lourd). PostgreSQL en production,
+  SQLite pour les tests.
+- **Fichiers** : stockés en base (donc sauvegardés avec le reste), pas sur disque — voir `media.py`.
+- **PDF** : fpdf2 + QR codes (reçus, attestations, certificats), bilingue FR/AR.
+- **Planification** : APScheduler (relances, génération des échéances, rapports).
+- **Portails** : admin/Bureau PSIE (DEN, secrétariats, CA, commissaires aux comptes) et portail
+  faîtière (chaque faîtière gère sa fiche, ses délégués régionaux, ses écoles — cloisonnement strict
+  par `faitiere_id`, jamais de fuite entre faîtières).
+- **CI** : GitHub Actions (`.github/workflows/psie-tests.yml`, `psie-e2e.yml`) — tests sur SQLite et
+  PostgreSQL, vérification des migrations, smoke-test Docker complet (build, santé, sauvegarde/
+  restauration réelle), tests e2e Playwright.
+- **Déploiement prévu** : VPS Contabo déjà utilisé par la LECIM (IP `185.215.166.186`, accès SSH en
+  root), dans une pile Docker séparée — **pas encore en ligne**. Domaine pas encore choisi (piste
+  `psie-ci.org`, à vérifier). Vitrine publique = dépôt GitHub séparé `PSIE` → GitHub Pages, qui
+  consomme `/api/public/vitrine.json` et `/api/public/site.json` de l'application.
+
+## État d'avancement (au 2026-12-05)
+
+Phases 1 à 4 et 6 du cahier des charges construites : annuaire des 6 faîtières, mandats, cotisations
+annuelles et exceptionnelles (paiements échelonnés, reçus PDF numérotés, attestations, relances
+auto), adhésion en ligne avec certificat QR, vitrine bilingue, finances complètes (dépenses à double
+signature, dons, budget, états financiers), contenu du site piloté depuis l'admin, catalogue de
+formations, supervision des comptes.
+
+**Phase 5 (gouvernance : AG, résolutions, votes, sanctions, déclarations d'intérêts) a été
+construite puis retirée le 27/11/2026** (commit `f6491a9`). Les tables SQLAlchemy correspondantes
+(`Assemblee`, `Resolution`, `Vote`, `Sanction`, `DeclarationInteret`, `AnnexeAssemblee`,
+`PresenceAG`) restent dans `models.py`, orphelines (aucune route ne les utilise), au cas où ce module
+serait repris. `psie/README.md` et `PSIE_CAHIER_DES_CHARGES.md` ont été corrigés le 2026-12-05 pour
+refléter ce retrait (ils le décrivaient encore comme livré).
+
+**Phase 7 (commissions CNECI/CNVSP, 41 délégations régionales)** : construite le 2026-12-05 (voir
+tableau des nouveautés ci-dessous).
+
+**Tests** : suite de ~415 tests, 378 passent en local (SQLite, sans PostgreSQL — voir contrainte
+machine ci-dessous). Les ~35 échecs observés localement sont tous des artefacts Windows (scripts
+bash de déploiement, encodage `pdftotext`), pas des bugs applicatifs ; la CI GitHub (Linux) les
+exécute réellement.
+
+### Nouveautés en cours (demandées le 2026-12-05, toutes validées par l'utilisateur)
+À mesure qu'une nouveauté est livrée, déplacer sa ligne dans « Fait » avec la date.
+
+| Nouveauté | Statut |
+|---|---|
+| Mot de passe oublié en self-service par e-mail | **déjà construit** (vérifié 2026-12-05 : `app/password_reset.py` + `routers/reinitialisation.py`, testé dans `test_connexion_espaces.py`) — `psie/README.md` disait le contraire, corrigé |
+| Tableau comparatif inter-faîtières pour le CA | **fait** (2026-12-05) : `/cotisations/comparatif`, `finance.comparatif_faitieres()`, testé |
+| 41 délégations régionales (DRENA) : couverture par faîtière | **fait** (2026-12-05) : `/delegations-regionales` (rubrique « membres »), `stats.couverture_regionale()` (regroupement par DRENA, saisie libre, signale les doublons entre faîtières), testé |
+| CNECI/CNVSP : calendrier des examens, liste des manuels homologués | **fait** (2026-12-05) : nouvelle rubrique « commissions » dans `acces.py`, routeur `routers/commissions.py`, page `/commissions` (CA, secrétariat, secrétariat Examens, secrétariat Formation en écriture ; administrateur et administrateur CA en lecture), modèles `ExamenCNECI`/`ManuelHomologue` (migration `0016`). La liste des manuels **actifs** est publique : `/manuels-homologues` et clé `manuels_homologues` de `/api/public/vitrine.json`. Testé dans `test_commissions_module.py` |
+| Flux public de statistiques agrégées (recouvrement, écoles couvertes) | **fait** (2026-12-05) : `stats.public_summary()` (totaux seulement, jamais de chiffre par faîtière), `/statistiques-publiques` et clé `statistiques` de `/api/public/vitrine.json`. Testé dans `test_public_statistics.py` |
+| Carte nationale de couverture scolaire (agrégat des écoles par faîtière) | **fait** (2026-12-05) : `stats.couverture_scolaire()` (écoles regroupées par DRENA, saisie libre — pas de coordonnées géographiques dans le schéma, donc un aperçu par DRENA plutôt qu'une carte au sens cartographique), page `/statistiques/couverture` (rubrique « écoles »), testé dans `test_ecoles_stats.py` |
+| Outil de consultation légère entre faîtières (sondage simple, hors AG) | **fait** (2026-12-05) : modèles `Consultation`/`ReponseConsultation` (migration `0017`), routes dans `routers/relation.py` (`/consultations`), rubrique « membres ». Une réponse par faîtière (remplaçable tant qu'ouverte), options facultatives (sinon réponse libre) ; pas de quorum, pas de procès-verbal — volontairement hors du cadre de l'AG retirée. Testé dans `test_consultations.py` |
+| Rappels par SMS | **bloqué : fournisseur SMS et compte/clé API à préciser avec l'utilisateur** |
+| Relecture des traductions arabes | à faire (revue par Claude, validation finale par un locuteur natif requise) |
+
+## Contraintes de la machine locale
+
+- `psycopg2-binary` (dans `requirements.txt`) est bloqué par Smart App Control sur cette machine :
+  impossible d'installer PostgreSQL localement. Les tests utilisent SQLite, donc installer
+  `requirements-dev.txt` **sans** `psycopg2-binary` (venv + `py -3`, pas `python`) suffit pour les
+  lancer.
+- Ne pas re-diagnostiquer les ~35 échecs de tests liés à Windows à chaque session (voir ci-dessus).
+- Le `python.exe` d'un venv créé dans `%TEMP%` peut disparaître en cours de session (probablement
+  Smart App Control, comme pour `psycopg2-binary`) alors que le reste du venv (`Lib/site-packages`)
+  reste intact. Si `python.exe` manque : relancer l'interpréteur de base avec
+  `PYTHONPATH=<venv>/Lib/site-packages` plutôt que de recréer tout le venv.
+
+## Historique des étapes importantes
+- **2026-12-05** : correction de `psie/README.md` et `PSIE_CAHIER_DES_CHARGES.md` (retrait de la vie
+  statutaire non documenté) — commit `272acb2`, poussé sur `origin/main`.
+- **2026-12-05** : création de ce fichier `CLAUDE.md` et validation par l'utilisateur de 9 nouvelles
+  fonctionnalités à construire (liste ci-dessus).
+- **2026-12-05** : délégations régionales (DRENA), commissions CNECI/CNVSP, statistiques publiques
+  agrégées, carte de couverture scolaire nationale et consultations légères entre faîtières livrées
+  (voir tableau ci-dessus). 7 des 9 nouveautés validées sont faites ; restent bloquées/en attente :
+  les rappels SMS (fournisseur à préciser) et la relecture finale des traductions arabes par un
+  locuteur natif. Aucune de ces nouveautés n'est encore commitée/poussée — tout reste dans l'arbre
+  de travail.
+- **2026-12-05** : correction d'une régression introduite par l'ajout de la rubrique « commissions » :
+  `routers/admin.py` indexait `URL_OF[key]` pour chaque rubrique visible par l'utilisateur sans entrée
+  pour « commissions », ce qui faisait échouer `/admin` (KeyError) pour tout compte y ayant accès.
+  Détecté par la suite de tests, corrigé.

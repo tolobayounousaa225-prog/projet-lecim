@@ -16,7 +16,8 @@ temporairement dans le dépôt LECIM et pourra être déplacé tel quel dans son
 
 | Fait | Pas encore fait |
 |---|---|
-| Connexion sécurisée (bcrypt, verrouillage après 5 échecs, cookie HttpOnly, protection CSRF) | « Mot de passe oublié » automatique par e-mail (l'administrateur peut réinitialiser un mot de passe) |
+| Connexion sécurisée (bcrypt, verrouillage après 5 échecs, cookie HttpOnly, protection CSRF) | |
+| **« Mot de passe oublié » en self-service par e-mail** (lien à usage unique, 1 heure, anti-énumération, limité à 5 demandes/heure) ; l'administrateur peut aussi réinitialiser un mot de passe | |
 | **Double authentification par e-mail** (administrateur et secrétaire aux finances) |  |
 | 7 rôles alignés sur les organes des Statuts |  |
 | Annuaire des membres : fondateur / ordinaire / honneur, les 6 fondateurs créés | Commissions techniques (CNECI, CNVSP) et 41 délégations régionales (phase 7) |

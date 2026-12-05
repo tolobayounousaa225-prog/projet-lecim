@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ t('coverage_map_title') }}{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>{{ t('coverage_map_title') }} <small>{{ annee }}</small></h1>
+  <form method="get" class="inline">
+    <label>{{ t('e_year') }} <select name="annee">{% for y in years %}<option value="{{ y }}"{% if y == annee %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
+    <button class="btn">OK</button>
+  </form>
+</div>
+<p class="muted">{{ t('coverage_map_intro') }}</p>
+<div class="tiles">
+  <div class="tile"><div class="num">{{ data.nb_drena }}</div><div>{{ t('delegations_drena_count') }}</div></div>
+  <div class="tile"><div class="num">{{ data.nb_ecoles }}</div><div>{{ t('e_schools_count') }}</div></div>
+  <div class="tile"><div class="num">{{ data.nb_eleves }}</div><div>{{ t('e_pupils') }}</div></div>
+</div>
+{{ charts.bars_from(data.rows, 'drena', 'nb_ecoles', t('coverage_map_chart')) }}
+<div class="table-wrap"><table>
+  <thead><tr><th>{{ t('delegations_drena') }}</th><th>{{ t('e_schools_count') }}</th><th>{{ t('e_pupils') }}</th><th>{{ t('delegations_covered_by') }}</th></tr></thead>
+  <tbody>
+  {% for r in data.rows %}
+    <tr><td>{{ r.drena }}</td><td>{{ r.nb_ecoles }}</td><td>{{ r.eleves }}</td><td>{{ r.faitieres | join(', ') }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">{{ t('none') }}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

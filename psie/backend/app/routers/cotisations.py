@@ -68,6 +68,14 @@ def cotisations_page(request: Request, annee: int | None = None, user: models.Us
                   manquantes=manquantes, faitieres=faitieres, fcfa=finance.fcfa)
 
 
+@router.get("/cotisations/comparatif")
+def comparatif_page(request: Request, annee: int | None = None, user: models.User = Depends(require_finance_read),
+                    db: Session = Depends(get_db)):
+    annee = annee or datetime.date.today().year
+    data = finance.comparatif_faitieres(db, annee)
+    return render(request, "comparatif.html", user, data=data, annee=annee, fcfa=finance.fcfa)
+
+
 @router.get("/cotisations/export.csv")
 def cotisations_csv(annee: int | None = None, user: models.User = Depends(require_finance_read),
                     db: Session = Depends(get_db)):

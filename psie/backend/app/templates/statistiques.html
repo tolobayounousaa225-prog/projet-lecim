@@ -6,6 +6,7 @@
   <form method="get" class="inline">
     <label>{{ t('e_year') }} <select name="annee">{% for y in years %}<option value="{{ y }}"{% if y == annee %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
     <button class="btn">OK</button> <a href="/statistiques.csv?annee={{ annee }}">{{ t('e_export') }}</a>
+    <a href="/statistiques/couverture?annee={{ annee }}">{{ t('nav_coverage_map') }}</a>
   </form>
 </div>
 <div class="tiles">

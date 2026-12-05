@@ -234,6 +234,45 @@ def test_daily_job_runs_the_regulatory_reminders(db, setup, mails, monkeypatch):
     assert any("Mandats arrivant à échéance" in m["subject"] for m in mails)
 
 
+# ---------------------------------------------------------------- comparatif inter-faîtières
+
+def test_comparatif_combines_annual_and_exceptional_dues_per_faitiere(db, setup, mails):
+    lecim, iqra = setup
+    e = echeance(db, lecim)                                             # 500 000 dû, annuelle
+    pay(client_for("fin@psie.ci"), e, 200000)                           # 200 000 payé
+    fin_user = db.query(models.User).filter_by(email="fin@psie.ci").one()
+    finance.create_appel(db, fin_user, "Appel test", None, None, None,
+                         [(lecim, 100000), (iqra, 50000)])
+    db.commit()
+    data = finance.comparatif_faitieres(db, TODAY.year)
+    by_sigle = {r["sigle"]: r for r in data["rows"]}
+    assert by_sigle["LECIM"]["du"] == 600000 and by_sigle["LECIM"]["paye"] == 200000
+    assert by_sigle["LECIM"]["nb_echeances"] == 2
+    assert by_sigle["IQRA"]["du"] == 50000 and by_sigle["IQRA"]["paye"] == 0
+    assert data["total_du"] == 650000 and data["total_paye"] == 200000
+
+
+def test_comparatif_page_access_rules(db, setup, anon):
+    lecim, iqra = setup
+    for who in ("fin", "den", "cc"):
+        assert client_for(f"{who}@psie.ci").get("/cotisations/comparatif").status_code == 200, who
+    for who in ("sec", "exam", "rep-a", "rep-b"):
+        assert client_for(f"{who}@psie.ci").get("/cotisations/comparatif").status_code == 403, who
+    assert anon.get("/cotisations/comparatif").status_code == 303
+
+
+def test_comparatif_excludes_exonerated_and_inactive_faitieres(db, setup):
+    lecim, iqra = setup
+    e = echeance(db, lecim)
+    finance.exonerer_echeance(db, db.query(models.User).filter_by(email="den@psie.ci").one(), e, "motif de test")
+    iqra.statut = "radie"
+    db.commit()
+    data = finance.comparatif_faitieres(db, TODAY.year)
+    sigles = {r["sigle"] for r in data["rows"]}
+    assert "IQRA" not in sigles                                          # radiée : plus un membre actif
+    assert [r for r in data["rows"] if r["sigle"] == "LECIM"][0]["du"] == 0  # exonérée : plus due
+
+
 # ---------------------------------------------------------------- tableau de bord
 
 def test_dashboard_shows_open_calls_and_expenses_to_sign(db, setup, mails):

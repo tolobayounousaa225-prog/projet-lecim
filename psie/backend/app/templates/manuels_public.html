@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ t('manuals_public_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('manuals_public_title') }}</h1>
+<p class="muted">{{ t('manuals_public_intro') }}</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>{{ t('cnvsp_titre') }}</th><th>{{ t('cnvsp_matiere') }}</th><th>{{ t('cnvsp_niveau') }}</th>
+    <th>{{ t('cnvsp_editeur') }}</th><th>{{ t('cnvsp_date_homologation') }}</th></tr></thead>
+  <tbody>
+  {% for m in manuels %}
+    <tr>
+      <td>{{ m.titre }}</td><td>{{ m.matiere or '—' }}</td><td>{{ m.niveau or '—' }}</td><td>{{ m.editeur or '—' }}</td>
+      <td>{{ m.date_homologation.strftime('%d/%m/%Y') if m.date_homologation else '—' }}</td>
+    </tr>
+  {% else %}<tr><td colspan="5" class="muted">{{ t('manuals_public_none') }}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}
