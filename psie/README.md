@@ -6,7 +6,13 @@ puis cotisations, gouvernance et finances (voir [`../PSIE_CAHIER_DES_CHARGES.md`
 Ce dossier est un **projet autonome** (sa propre base, sa propre configuration). Il est hébergé
 temporairement dans le dépôt LECIM et pourra être déplacé tel quel dans son propre dépôt.
 
-## État : phases 1 à 6 réalisées, déploiement préparé
+## État : phases 1 à 4 et 6 réalisées ; phase 5 (vie statutaire) construite puis retirée ; déploiement préparé
+
+> **Vie statutaire retirée (27/11/2026)** : assemblées générales, résolutions, votes, sanctions et
+> déclarations de conflit d'intérêts ont été construites (phase 5) puis **retirées** de l'application
+> (pages, routes, menus, droits, rappels associés supprimés). Les tables correspondantes restent dans
+> le schéma de base de données, orphelines (aucune donnée perdue), au cas où ce module serait repris
+> plus tard. Détail dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (« Retraits et ajouts récents »).
 
 | Fait | Pas encore fait |
 |---|---|
@@ -28,13 +34,7 @@ temporairement dans le dépôt LECIM et pourra être déplacé tel quel dans son
 | **Circuit d'adhésion des Statuts** : examen par la DEN, avis écrit du CA, décision de l'AG avec référence ; acceptation impossible sans avis favorable | |
 | Acceptation : le membre (ordinaire, actif) est créé, son droit d'adhésion à payer est créé si un montant est saisi, **certificat d'adhésion PDF** à QR code vérifiable publiquement | |
 | Gestion des actualités FR/AR (brouillon ou publié, texte brut échappé) | |
-| **Assemblées générales** (AGA, AGO, AGE) : convocation par e-mail et PDF, **15 jours minimum** et **avis favorable du CA** sur l'ordre du jour pour l'AGA et l'AGO (pas pour l'AGE, qui exige l'indication de la demande conjointe) | |
-| **Séance** : liste d'émargement générée (délégués des organisations actives, CA, DEN, CC en cours de mandat), **quorum des 2/3** calculé en direct, impayés affichés **à titre d'information seulement** | |
-| **Résolutions et scrutins** : consensus ou **majorité des voix des présents** ; **dissolution à 4/5** réservée à l'AGE ; aucune délibération sans quorum ; scrutin clos = voix figées | |
-| Mode de vote **paramétrable par assemblée** (une voix par organisation, ou par délégué présent) : les textes ne le tranchent pas | |
-| Clôture avec président et deux assesseurs, **procès-verbal PDF** (émargement, quorum, résolutions et résultats) | |
-| **Sanctions** (avertissement, blâme, suspension, radiation) avec référence de l'avis du CA ou de la résolution d'AG, notification PDF, levée d'une suspension ; une organisation suspendue ou radiée ne siège plus, ne cotise plus et disparaît de la vitrine | |
-| Tableau de bord : composition réelle des organes comparée aux Statuts (CA 13, DEN 13, CC 2, 2 délégués par organisation) | |
+| Tableau de bord : composition réelle des organes comparée aux Statuts (CA 13, DEN 13, CC 2, 2 délégués par organisation) | **Vie statutaire** : assemblées générales (AGA/AGO/AGE), émargement et quorum, résolutions et scrutins, procès-verbaux, sanctions disciplinaires — construits en phase 5 puis retirés (voir note ci-dessus) |
 | Cloisonnement : un représentant ne voit que sa faîtière, ses échéances et ses reçus | |
 | Journal d'audit des écritures | |
 | **Dépenses à double signature** : une dépense n'est payable qu'après la signature du DEN **et** du secrétaire aux finances, qui doivent venir d'**organisations différentes** (Statuts art. 38) ; jamais supprimée, annulable avant paiement avec motif | |
@@ -42,8 +42,7 @@ temporairement dans le dépôt LECIM et pourra être déplacé tel quel dans son
 | **Registre spécial des dons** (identité complète, date, nature, valeur) ; **vérification renforcée** (pièce d'identité et origine des fonds obligatoires) au-delà d'un seuil que le secrétaire aux finances définit dans son espace | |
 | Subventions et autres recettes ; **budget annuel** (DEN et secrétaire aux finances) validé par l'AGA avec référence, puis figé | |
 | **États financiers** (exercice, 1er ou 2e semestre) en PDF et CSV, avec comparaison au budget ; dépenses engagées non payées et dons en nature séparés de la caisse | |
-| **Commissaires aux comptes** : lecture de toutes les écritures et pièces, rapports écrits visibles du DEN, du CA et du secrétaire aux finances | |
-| **Déclarations de conflit d'intérêts** des membres des organes | |
+| **Commissaires aux comptes** : lecture de toutes les écritures et pièces, rapports écrits visibles du DEN, du CA et du secrétaire aux finances | **Déclarations de conflit d'intérêts** des membres des organes (faisait partie de la vie statutaire, retirée) |
 | Changement de mot de passe (le mauvais mot de passe actuel compte comme un échec de connexion) ; réinitialisation par l'administrateur | |
 | **Migrations Alembic** (schéma versionné, aucune table créée « à la volée ») ; un test échoue si un modèle change sans migration | |
 | **Déploiement** : image Docker non-root, composition de production (base non exposée), Caddy optionnel, sauvegardes chiffrées AES-256 avec test de restauration, [guide pas à pas](deploy/DEPLOIEMENT.md) | |
@@ -81,16 +80,10 @@ L'**organisation d'origine** du DEN et du secrétaire aux finances est saisie pa
 | Avis écrit du CA | Administrateur du CA (ou, en son nom, DEN / secrétaire) |
 | Lecture des demandes | Tous les organes de la PSIE |
 
-### Vie statutaire (qui fait quoi)
+### Vie statutaire
 
-| Action | Qui |
-|---|---|
-| Créer, convoquer, ouvrir la séance, émarger, saisir les votes, clôturer, prononcer une sanction | Administrateur, DEN, secrétaire de la DEN |
-| Avis du CA sur l'ordre du jour | Administrateur du CA (ou, en son nom, DEN / secrétaire) |
-| Consulter | Tous les organes de la PSIE |
-| Voir la convocation | Représentants de faîtière (assemblées convoquées uniquement) |
-
-Les votes sont saisis par le bureau de séance à partir du scrutin constaté : le vote électronique des délégués n'est pas prévu à ce stade.
+Retirée de l'application (voir la note en tête de ce document et `docs/ARCHITECTURE.md`) : il n'y a
+plus de circuit de convocation, d'émargement, de vote ou de sanction dans l'outil.
 
 Après une acceptation, le secrétaire aux finances crée les cotisations de l'année depuis la page
 Cotisations : le nouveau membre y est inclus. Aucun prorata n'est appliqué (les textes n'en prévoient pas).

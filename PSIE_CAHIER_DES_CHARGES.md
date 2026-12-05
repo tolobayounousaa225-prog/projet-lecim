@@ -346,12 +346,18 @@ Ce que le système fait seul, sans intervention humaine :
 | **2 — Cotisations annuelles** | Barème, échéances auto, paiements, reçus PDF, attestations, relances, tableau de bord trésorier | **Cœur du besoin** : suivi des cotisations |
 | **3 — Cotisations exceptionnelles** | Appels de fonds, répartition, exonérations/reports, relances | Gestion des cas d'exception |
 | **4 — Adhésion + vitrine** | Demande d'adhésion en ligne, certificat à QR code, site vitrine, actualités | Image publique + nouvelles adhésions |
-| **5 — Gouvernance** | Mandats, AG/CA, convocation, quorum, résolutions, votes, sanctions, PV, courrier | Vie statutaire dématérialisée |
+| **5 — Gouvernance** | Mandats, AG/CA, convocation, quorum, résolutions, votes, sanctions, PV, courrier | Vie statutaire dématérialisée — **construite puis retirée le 27/11/2026**, voir note d'avancement ci-dessous |
 | **6 — Finances complètes + rapports** | Recettes/dépenses, double validation des paiements, accès Commissaires aux comptes, registre des dons, frais de mission, états financiers | Redevabilité financière et conformité |
 | **7 — Commissions et régions** | CNECI, CNVSP, 41 délégations régionales, liste des manuels homologués | Pilotage pédagogique et territorial |
 | **8 — Paiement mobile money** *(option)* | Agrégateur, rapprochement automatique | Probablement abandonnée |
 
-> **Avancement** : phases 1 à 6 réalisées dans [`psie/`](psie/) (annuaire, mandats, cotisations annuelles et exceptionnelles, paiements, reçus, attestations et certificats PDF bilingues, relances, double authentification, adhésion en ligne, vitrine bilingue, assemblées, votes, sanctions, finances complètes avec double signature). Détail dans [`psie/README.md`](psie/README.md).
+> **Avancement** : phases 1 à 4 et 6 réalisées dans [`psie/`](psie/) (annuaire, mandats, cotisations
+> annuelles et exceptionnelles, paiements, reçus, attestations et certificats PDF bilingues, relances,
+> double authentification, adhésion en ligne, vitrine bilingue, finances complètes avec double
+> signature). La **phase 5 (gouvernance : assemblées, résolutions, votes, sanctions, déclarations
+> d'intérêts) a été construite puis retirée le 27/11/2026** : les tables restent en base (orphelines,
+> aucune donnée perdue) mais l'application n'offre plus aucune page ni route pour les utiliser. Détail
+> dans [`psie/README.md`](psie/README.md) et [`psie/docs/ARCHITECTURE.md`](psie/docs/ARCHITECTURE.md).
 
 Chaque phase est livrable seule. La **phase 2** est le premier moment où la PSIE tire une vraie
 valeur de l'outil.
