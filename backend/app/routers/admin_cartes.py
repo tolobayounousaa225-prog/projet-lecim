@@ -280,6 +280,10 @@ async def carte_new_create(
             photo_path = f"cartes_photos/{stored_name}"
         except ValueError as exc:
             return _form_error(str(exc))
+    # Cette creation valide immediatement la carte (pas de brouillon "soumise")
+    # — une carte officielle sans photo est inutilisable a l'impression.
+    if not photo_path:
+        return _form_error("La photo est obligatoire pour créer une carte.")
 
     carte = models.CarteMembre(
         user_id=target.id,
@@ -402,6 +406,12 @@ async def carte_delegation_new_create(
             photo_path = f"cartes_photos/{stored_name}"
         except ValueError as exc:
             return _form_error(str(exc))
+    # Cette creation valide immediatement la carte (pas de brouillon "soumise")
+    # — une carte officielle sans photo est inutilisable a l'impression (cas
+    # reel constate : une carte de president de delegation validee sans photo,
+    # imprimable avec un simple cercle gris "PHOTO" a la place du visage).
+    if not photo_path:
+        return _form_error("La photo est obligatoire pour créer une carte.")
 
     carte = models.CarteMembre(
         user_id=target.id,
@@ -584,6 +594,19 @@ def carte_valider(
     user: models.User = Depends(require_cartes_gestion_web),
 ):
     carte = db.get(models.CarteMembre, carte_id)
+    if carte and carte.status == "soumise" and not carte.photo_path:
+        # Une carte officielle sans photo est inutilisable a l'impression —
+        # le demandeur a pu soumettre sans en joindre une (champ optionnel sur
+        # `carte_mine_create`) ; a l'admin de la corriger via "Modifier" avant
+        # de valider.
+        notify(
+            db, user.id,
+            f"Impossible de valider la carte de {carte.full_name_snapshot} : aucune photo n'est jointe. "
+            "Ajoutez-en une via « Modifier » avant de valider.",
+            link=f"/admin/cartes/{carte_id}",
+        )
+        db.commit()
+        return RedirectResponse(url=f"/admin/cartes/{carte_id}", status_code=status.HTTP_303_SEE_OTHER)
     if carte and carte.status == "soumise":
         carte.status = "validee"
         carte.date_validation = datetime.datetime.utcnow()
