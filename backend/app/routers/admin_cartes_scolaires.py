@@ -165,6 +165,19 @@ def carte_scolaire_valider(
     user: models.User = Depends(require_cartes_scolaires_access_web),
 ):
     carte = db.get(models.CarteScolaire, carte_id)
+    if carte and carte.status == "soumise" and not carte.photo_path:
+        # Meme garde-fou que pour les cartes de membre (voir admin_cartes.py,
+        # carte_valider) — une carte officielle sans photo est inutilisable a
+        # l'impression ; l'etablissement a pu soumettre sans en joindre une
+        # (champ optionnel sur etablissement_portal.etablissement_cartes_scolaires_create).
+        notify(
+            db, user.id,
+            f"Impossible de valider la carte de {carte.eleve_nom} : aucune photo n'est jointe. "
+            "Demandez a l'etablissement d'en ajouter une via « Modifier » avant de valider.",
+            link=f"/admin/cartes-scolaires/{carte_id}",
+        )
+        db.commit()
+        return RedirectResponse(url=f"/admin/cartes-scolaires/{carte_id}", status_code=status.HTTP_303_SEE_OTHER)
     if carte and carte.status == "soumise":
         carte.status = "validee"
         carte.date_validation = datetime.datetime.utcnow()
