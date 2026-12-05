@@ -413,10 +413,15 @@ def _add_recto_delegation(pdf: FPDF, carte, photo_bytes: bytes | None) -> None:
         sig_x = photo_x + photo_w / 2 - sig_w / 2
         # Ancre sur le bas (pas sur le haut de la photo) : en grandissant, le
         # cachet mord davantage sur la photo au lieu de descendre sur le
-        # numero de carte juste en dessous.
-        sig_bottom = 44.5
+        # numero de carte juste en dessous. Laisse de la place sous lui pour
+        # le nom imprime du president.
+        sig_bottom = 42.5
         sig_y = sig_bottom - sig_h
         pdf.image(str(SIGNATURE_PRESIDENT_PATH), x=sig_x, y=sig_y, w=sig_w, h=sig_h)
+        pdf.set_font("Helvetica", "B", 3.8)
+        pdf.set_text_color(60, 60, 60)
+        pdf.set_xy(sig_x, sig_bottom + 0.3)
+        pdf.cell(sig_w, 2.4, _safe_text(PRESIDENT_NOM), align="C")
 
     # QR de verification sur le recto (en plus du verso) — demande explicite.
     _draw_qr_mini(pdf, carte, CARD_W - 3.5, CARD_H - 2.5, 13, caption=False)
