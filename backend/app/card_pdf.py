@@ -418,7 +418,7 @@ def _add_recto_delegation(pdf: FPDF, carte, photo_bytes: bytes | None) -> None:
     # touchant/chevauchant legerement le bas de la photo — dessine apres la
     # photo pour rester bien visible par-dessus (PNG a canal alpha).
     if SIGNATURE_PRESIDENT_PATH.exists():
-        sig_w = 18.0
+        sig_w = 13.0
         sig_h = sig_w / _SIGNATURE_RATIO
         sig_x = photo_x + photo_w / 2 - sig_w / 2
         # Ancre sur le bas (pas sur le haut de la photo) : en grandissant, le
