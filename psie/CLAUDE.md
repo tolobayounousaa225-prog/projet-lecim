@@ -28,10 +28,16 @@ dans son propre dépôt/déploiement plus tard. **Ne jamais mélanger avec le co
 - **CI** : GitHub Actions (`.github/workflows/psie-tests.yml`, `psie-e2e.yml`) — tests sur SQLite et
   PostgreSQL, vérification des migrations, smoke-test Docker complet (build, santé, sauvegarde/
   restauration réelle), tests e2e Playwright.
-- **Déploiement prévu** : VPS Contabo déjà utilisé par la LECIM (IP `185.215.166.186`, accès SSH en
-  root), dans une pile Docker séparée — **pas encore en ligne**. Domaine pas encore choisi (piste
-  `psie-ci.org`, à vérifier). Vitrine publique = dépôt GitHub séparé `PSIE` → GitHub Pages, qui
-  consomme `/api/public/vitrine.json` et `/api/public/site.json` de l'application.
+- **Déploiement : EN LIGNE depuis le 2026-11-27** (information corrigée le 2026-12-06 : ce fichier
+  disait encore « pas encore en ligne »). PSIE tourne en production sur son **propre VPS Contabo
+  dédié**, IP `185.215.166.186` (hostname `vmi3788704`, Ubuntu 24.04), **distinct de celui de la
+  LECIM** (`213.199.37.74` — ce n'est pas un serveur partagé). Accès SSH root direct (clé
+  `lecim_contabo_recovery`). Pile Docker (projet compose `psie`, dossier `/root/psie-app/psie/deploy/`
+  sur le serveur) : `psie-api-1` / `psie-db-1` / `psie-caddy-1` (profil `caddy` actif, HTTPS
+  automatique Let's Encrypt). Domaine : toujours une adresse provisoire `185-215-166-186.sslip.io`
+  (aucun vrai nom de domaine acheté/configuré). Vitrine publique = dépôt GitHub séparé
+  `tolobayounousaa225-prog/PSIE` → GitHub Pages (`VITRINE_URL`), qui consomme
+  `/api/public/vitrine.json` et `/api/public/site.json` de l'application.
 
 ## État d'avancement (au 2026-12-06)
 
@@ -114,4 +120,14 @@ exécute réellement.
   10 »), toutes livrées et testées. À cette occasion, correction d'une régression introduite dans
   la même session : la regex `_ECOLES_PATH` d'`acces.py` ne reconnaissait pas les nouvelles routes
   `export-ecoles.xlsx`, ce qui les aurait fait contrôler par la rubrique « membres » au lieu de
-  « écoles » dans `visibility_guard`. Aucune de ces nouveautés n'est encore commitée/poussée.
+  « écoles » dans `visibility_guard`. Commité et poussé sur `origin/main` (`9edaeee`), suite de
+  tests complète vérifiée sans régression.
+- **2026-12-06** : découverte que PSIE est en fait **déjà en ligne** depuis le 2026-11-27, sur son
+  propre VPS Contabo dédié (voir la correction dans la section Architecture ci-dessus — ce fichier
+  disait le contraire). Avec l'accord explicite de l'utilisateur donné directement dans la session
+  de déploiement : sauvegarde, `git pull` et reconstruction du serveur jusqu'au commit `0270c1b`
+  (rattrapant 13 commits de retard, dont le correctif de sécurité `166e8d2`) — **mais pas encore
+  jusqu'à `9edaeee`** : les 5 nouveautés ci-dessus ne sont donc pas encore en ligne. Mise à jour en
+  attente de confirmation. Le site vitrine GitHub Pages séparé (`tolobayounousaa225-prog/PSIE`) a
+  aussi été reconstruit (nouvelles pages publiques) à la demande explicite de l'utilisateur, poussé
+  en commit `3a40a3e` — succès du déploiement GitHub Pages à reconfirmer.
