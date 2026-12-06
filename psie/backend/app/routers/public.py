@@ -80,7 +80,7 @@ def public_statistics(request: Request, user: models.User | None = Depends(get_o
                       db: Session = Depends(get_db)):
     if (r := _to_vitrine("statistiques.html")):
         return r
-    return render(request, "statistiques_public.html", user, data=stats.public_summary(db))
+    return render(request, "statistiques_public.html", user, data=stats.public_summary(db), evolution=stats.evolution(db))
 
 
 @router.get("/manuels-homologues")

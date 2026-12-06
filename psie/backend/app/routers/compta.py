@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import RedirectResponse, Response
 from sqlalchemy.orm import Session
 
-from .. import comptabilite, models, pdfs
+from .. import comptabilite, exports, models, pdfs
 from ..audit import log_action
 from ..database import get_db
 from ..deps import get_current_user, require_internal
@@ -256,6 +256,14 @@ def etat_csv(annee: int | None = None, periode: str = "annee", user: models.User
     content = comptabilite.etat_csv(comptabilite.etat_financier(db, annee, periode))
     return Response("﻿" + content, media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="etat-financier-{annee}-{periode}.csv"'})
+
+
+@router.get("/etat-financier.xlsx")
+def etat_xlsx(annee: int | None = None, periode: str = "annee", user: models.User = Depends(require_finance_read),
+             db: Session = Depends(get_db)):
+    annee = _annee(annee)
+    rows = comptabilite.etat_rows(comptabilite.etat_financier(db, annee, periode))
+    return exports.to_xlsx(rows, f"etat-financier-{annee}-{periode}.xlsx", "État financier")
 
 
 @router.get("/etat-financier.pdf")

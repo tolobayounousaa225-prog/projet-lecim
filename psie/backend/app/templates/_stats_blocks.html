@@ -6,6 +6,9 @@
     <div>{{ charts.line_from(evolution, 'annee', 'taux', t('e_pass_rate') ~ ' — ' ~ t('e_evolution'), ' %') }}
          {{ charts.bars_from(exams, 'examen', 'taux', t('e_exams') ~ ' ' ~ annee ~ ' — ' ~ t('e_rate'), ' %', true) }}</div>
   </div>
+  {% if evolution_all is defined %}
+  {{ charts.line_multi_from([(f.sigle, evolution), (t('e_average'), evolution_all)], 'annee', 'taux', t('e_pass_rate') ~ ' — ' ~ t('e_compare'), ' %') }}
+  {% endif %}
   {% if not evolution or evolution|length < 2 %}<p class="muted">{{ t('e_chart_need_two_years') }}</p>{% endif %}
 </section>
 <div class="two">

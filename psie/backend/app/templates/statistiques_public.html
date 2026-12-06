@@ -12,4 +12,13 @@
   <div class="tile"><div class="num">{{ data.taux_recouvrement }} %</div><div>{{ t('stats_public_recovery') }}</div></div>
 </div>
 <p class="muted">{{ t('stats_public_year') }} : {{ data.annee }}</p>
+{% if evolution and evolution|length > 1 %}
+<section class="card">
+  <h2>{{ t('e_evolution') }}</h2>
+  <div class="two">
+    <div>{{ charts.line_from(evolution, 'annee', 'eleves', t('e_pupils') ~ ' — ' ~ t('e_evolution')) }}</div>
+    <div>{{ charts.line_from(evolution, 'annee', 'taux', t('e_pass_rate') ~ ' — ' ~ t('e_evolution'), ' %') }}</div>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

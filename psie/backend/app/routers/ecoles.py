@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import RedirectResponse, Response
 from sqlalchemy.orm import Session
 
-from .. import imports, models, notifier, stats
+from .. import exports, imports, models, notifier, stats
 from ..audit import log_action
 from ..database import get_db
 from ..deps import get_current_user
@@ -140,6 +140,17 @@ async def ecoles_import(faitiere_id: int, fichier: UploadFile = File(...), user:
     return _back(f)
 
 
+def _ecoles_rows(db: Session, f: models.Faitiere, annee: int) -> list[list]:
+    rows = [["École", "Localité", "DRENA", "Niveau", "Directeur", "Téléphone", f"Élèves {annee}", "Administratifs francophones",
+             "Administratifs arabisants", "Enseignants francophones", "Enseignants arabisants", "Personnel total"]]
+    for e in db.query(models.Ecole).filter_by(faitiere_id=f.id).order_by(models.Ecole.nom):
+        r = next((x for x in e.recensements if x.annee == annee), None)
+        rows.append([_safe(e.nom), _safe(e.localite), _safe(e.drena), e.niveau_label, _safe(e.directeur), _safe(e.telephone),
+                    *([r.eleves, r.admin_francophone, r.admin_arabisant, r.ens_francophone, r.ens_arabisant, r.personnel_total]
+                      if r else [""] * 6)])
+    return rows
+
+
 @router.get("/faitieres/{faitiere_id}/export-ecoles.csv")
 def ecoles_export(faitiere_id: int, annee: int | None = None, user: models.User = Depends(get_current_user),
                   db: Session = Depends(get_db)):
@@ -147,15 +158,18 @@ def ecoles_export(faitiere_id: int, annee: int | None = None, user: models.User 
     annee = annee or stats.current_year()
     out = io.StringIO()
     w = csv.writer(out, delimiter=";")
-    w.writerow(["École", "Localité", "DRENA", "Niveau", "Directeur", "Téléphone", f"Élèves {annee}", "Administratifs francophones",
-                "Administratifs arabisants", "Enseignants francophones", "Enseignants arabisants", "Personnel total"])
-    for e in db.query(models.Ecole).filter_by(faitiere_id=f.id).order_by(models.Ecole.nom):
-        r = next((x for x in e.recensements if x.annee == annee), None)
-        w.writerow([_safe(e.nom), _safe(e.localite), _safe(e.drena), e.niveau_label, _safe(e.directeur), _safe(e.telephone),
-                    *( [r.eleves, r.admin_francophone, r.admin_arabisant, r.ens_francophone, r.ens_arabisant, r.personnel_total]
-                       if r else [""] * 6)])
+    for row in _ecoles_rows(db, f, annee):
+        w.writerow(row)
     return Response("﻿" + out.getvalue(), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="ecoles-{f.sigle}-{annee}.csv"'})
+
+
+@router.get("/faitieres/{faitiere_id}/export-ecoles.xlsx")
+def ecoles_export_xlsx(faitiere_id: int, annee: int | None = None, user: models.User = Depends(get_current_user),
+                       db: Session = Depends(get_db)):
+    f = _faitiere(db, user, faitiere_id)
+    annee = annee or stats.current_year()
+    return exports.to_xlsx(_ecoles_rows(db, f, annee), f"ecoles-{f.sigle}-{annee}.xlsx", "Écoles")
 
 
 def _safe(value: str | None) -> str:

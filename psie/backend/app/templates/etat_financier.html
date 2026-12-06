@@ -18,5 +18,6 @@
   {% for c in e.comparaison %}<tr><td>{{ t('f_receipts') if c.sens == 'recette' else t('f_expenses') }} — {{ c.categorie }}</td><td>{{ fcfa(c.prevu) }}</td><td>{{ fcfa(c.reel) }}</td><td>{{ fcfa(c.ecart) }}</td></tr>{% endfor %}
 </tbody></table></div>{% endif %}
 <p><a class="btn" href="/etat-financier.pdf?annee={{ annee }}&periode={{ periode }}" target="_blank">PDF</a>
-  <a href="/etat-financier.csv?annee={{ annee }}&periode={{ periode }}">CSV</a></p>
+  <a href="/etat-financier.csv?annee={{ annee }}&periode={{ periode }}">CSV</a>
+  <a href="/etat-financier.xlsx?annee={{ annee }}&periode={{ periode }}">Excel</a></p>
 {% endblock %}

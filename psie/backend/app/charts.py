@@ -27,7 +27,8 @@ def bars(items: list[tuple[str, float]], title: str, unit: str = "") -> Markup:
     for i, (label, v) in enumerate(items):
         y = i * row + 6
         w = max(2.0, bar_w * v / top) if v else 0
-        bar = f'<rect x="{label_w}" y="{y}" width="{w:.1f}" height="18" rx="3" class="c1"/>' if v else ""
+        bar = (f'<rect x="{label_w}" y="{y}" width="{w:.1f}" height="18" rx="3" class="c1">'
+              f'<title>{escape(f"{label} : {_fmt(v)}{unit}")}</title></rect>') if v else ""
         body.append(f'<text x="{label_w - 8}" y="{y + 15}" text-anchor="end" class="ct">{escape(label[:22])}</text>{bar}'
                     f'<text x="{label_w + w + 6:.1f}" y="{y + 14}" class="ct">{_fmt(v)}{escape(unit)}</text>')
     desc = "; ".join(f"{l} : {_fmt(v)}{unit}" for l, v in items)
@@ -35,7 +36,8 @@ def bars(items: list[tuple[str, float]], title: str, unit: str = "") -> Markup:
 
 
 def stacked(items: list[tuple[str, list[float]]], series: list[str], title: str) -> Markup:
-    """Barres horizontales empilées (ex. francophones / arabisants) avec légende."""
+    """Barres horizontales empilées (ex. francophones / arabisants) avec légende cliquable
+    (isole une série) et infobulle native au survol de chaque segment (valeur exacte)."""
     items = [(str(l), [float(x or 0) for x in vals]) for l, vals in items]
     if not items:
         return Markup("")
@@ -49,11 +51,15 @@ def stacked(items: list[tuple[str, list[float]]], series: list[str], title: str)
         for j, v in enumerate(vals):
             w = bar_w * v / top
             if w > 0:
-                body.append(f'<rect x="{x:.1f}" y="{y}" width="{max(w, 2):.1f}" height="18" class="c{j + 1}"/>')
+                tip = escape(f"{label} — {series[j] if j < len(series) else ''} : {_fmt(v)}")
+                body.append(f'<rect x="{x:.1f}" y="{y}" width="{max(w, 2):.1f}" height="18" class="c{j + 1}" data-series="{j + 1}">'
+                           f'<title>{tip}</title></rect>')
             x += w
         body.append(f'<text x="{x + 6:.1f}" y="{y + 14}" class="ct">{_fmt(sum(vals))}</text>')
-    legend = "".join(f'<rect x="{label_w + k * 150}" y="4" width="12" height="12" class="c{k + 1}"/>'
-                     f'<text x="{label_w + k * 150 + 18}" y="14" class="ct">{escape(s)}</text>' for k, s in enumerate(series))
+    legend = "".join(f'<g class="legend-item" data-series="{k + 1}" tabindex="0" role="button" aria-pressed="false">'
+                     f'<rect x="{label_w + k * 150}" y="4" width="12" height="12" class="c{k + 1}"/>'
+                     f'<text x="{label_w + k * 150 + 18}" y="14" class="ct">{escape(s)}</text></g>'
+                     for k, s in enumerate(series))
     desc = "; ".join(f"{l} : " + ", ".join(f"{s} {_fmt(v)}" for s, v in zip(series, vals)) for l, vals in items)
     return _wrap(title, desc, len(items) * row + 40, legend + "".join(body))
 
@@ -79,6 +85,43 @@ def line(points: list[tuple[str, float | None]], title: str, unit: str = "") -> 
     return _wrap(title, desc, height, "".join(body))
 
 
+def line_multi(series: list[tuple[str, list[tuple[str, float | None]]]], title: str, unit: str = "") -> Markup:
+    """Plusieurs courbes sur un même axe (ex. une faîtière comparée à la moyenne) : légende
+    cliquable pour isoler une courbe, infobulle native sur chaque point."""
+    cleaned = [(str(name), [(str(l), float(v)) for l, v in pts if v is not None]) for name, pts in series]
+    cleaned = [(name, pts) for name, pts in cleaned if pts]
+    if len(cleaned) < 2 or max(len(pts) for _, pts in cleaned) < 2:
+        return Markup("")
+    labels = sorted({l for _, pts in cleaned for l, _ in pts}, key=lambda l: (len(l), l))
+    left, right, top_pad, height = 50, 24, 20, 220 + 22
+    vals = [v for _, pts in cleaned for _, v in pts]
+    lo, hi = min(0.0, min(vals)), max(max(vals), 1.0)
+    x_of = {l: left + (W - left - right) * i / (len(labels) - 1) for i, l in enumerate(labels)}
+
+    def y_of(v: float) -> float:
+        return top_pad + (height - top_pad - 52) * (1 - (v - lo) / (hi - lo))
+
+    body = [f'<line x1="{left}" y1="{height - 52}" x2="{W - right}" y2="{height - 52}" class="axis"/>',
+            f'<line x1="{left}" y1="{top_pad}" x2="{left}" y2="{height - 52}" class="axis"/>',
+            f'<text x="{left - 6}" y="{height - 48}" text-anchor="end" class="ct">{_fmt(lo)}</text>']
+    for l in labels:
+        body.append(f'<text x="{x_of[l]:.1f}" y="{height - 32}" text-anchor="middle" class="ct">{escape(l)}</text>')
+    legend = []
+    for k, (name, pts) in enumerate(cleaned):
+        xs = [x_of[l] for l, _ in pts]
+        ys = [y_of(v) for _, v in pts]
+        path = " ".join(("M" if i == 0 else "L") + f"{x:.1f},{y:.1f}" for i, (x, y) in enumerate(zip(xs, ys)))
+        points = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" class="c{k + 1}">'
+                         f'<title>{escape(f"{name} — {l} : {_fmt(v)}{unit}")}</title></circle>'
+                         for (l, v), x, y in zip(pts, xs, ys))
+        body.append(f'<g data-series="{k + 1}"><path d="{path}" class="ln{k + 1}"/>{points}</g>')
+        legend.append(f'<g class="legend-item" data-series="{k + 1}" tabindex="0" role="button" aria-pressed="false">'
+                      f'<rect x="{left + k * 150}" y="4" width="12" height="12" class="c{k + 1}"/>'
+                      f'<text x="{left + k * 150 + 18}" y="14" class="ct">{escape(name)}</text></g>')
+    desc = "; ".join(f"{name} — " + ", ".join(f"{l} {_fmt(v)}{unit}" for l, v in pts) for name, pts in cleaned)
+    return _wrap(title, desc, height, "".join(legend) + "".join(body))
+
+
 # --- Variantes pour les gabarits (Jinja ne sait pas construire de liste par compréhension) -------------
 
 def _get(row, key):
@@ -95,3 +138,9 @@ def stacked_from(rows, label_key: str, value_keys: list[str], series: list[str],
 
 def line_from(rows, label_key: str, value_key: str, title: str, unit: str = "") -> Markup:
     return line([(_get(r, label_key), _get(r, value_key)) for r in rows], title, unit)
+
+
+def line_multi_from(named_rows: list[tuple[str, list]], label_key: str, value_key: str, title: str, unit: str = "") -> Markup:
+    """`named_rows` : liste de (nom de la courbe, lignes) — ex. [("Cette faîtière", evolution_f), ("Moyenne", evolution_all)]."""
+    series = [(name, [(_get(r, label_key), _get(r, value_key)) for r in rows]) for name, rows in named_rows]
+    return line_multi(series, title, unit)

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_api_keys') }}{% endblock %}
+{% block content %}
+<h1>{{ t('nav_api_keys') }}</h1>
+<p class="muted">{{ t('ak_intro') }}</p>
+
+{% if plain %}
+<section class="card alert-card">
+  <h2>{{ t('ak_shown_once') }}</h2>
+  <p><code>{{ plain }}</code></p>
+  <p class="muted">curl -H "X-API-Key: {{ plain }}" https://votre-domaine/api/v1/statistiques</p>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>{{ t('ak_endpoints') }}</h2>
+  <ul class="linklist">
+    <li><code>GET /api/v1/statistiques</code></li>
+    <li><code>GET /api/v1/manuels-homologues</code></li>
+    <li><code>GET /api/v1/faitieres</code></li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>{{ t('ak_new') }}</h2>
+  <form method="post" action="/api-keys" class="inline">
+    <label>{{ t('ak_label') }}<input name="label" required maxlength="255"></label>
+    <button class="btn">{{ t('ak_create') }}</button>
+  </form>
+</section>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>{{ t('ak_label') }}</th><th>{{ t('ak_prefix') }}</th><th>{{ t('ak_created') }}</th><th>{{ t('ak_last_used') }}</th><th>{{ t('status') }}</th><th><span class="sr-only">{{ t('a11y_actions') }}</span></th></tr></thead>
+  <tbody>
+  {% for k in items %}
+    <tr>
+      <td>{{ k.label }}</td>
+      <td><code>{{ k.key_prefix }}…</code></td>
+      <td>{{ k.created_at.strftime('%d/%m/%Y') }}</td>
+      <td>{{ k.last_used_at.strftime('%d/%m/%Y %H:%M') if k.last_used_at else t('ak_never_used') }}</td>
+      <td><span class="badge {{ 'paye' if k.is_active else 'en_retard' }}">{{ t('ak_active') if k.is_active else t('ak_revoked') }}</span></td>
+      <td>{% if k.is_active %}<form method="post" action="/api-keys/{{ k.id }}/revoke" class="inline"><button class="link danger">{{ t('ak_revoke') }}</button></form>{% endif %}</td>
+    </tr>
+  {% else %}<tr><td colspan="6" class="muted">{{ t('ak_none') }}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

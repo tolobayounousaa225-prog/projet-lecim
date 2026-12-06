@@ -37,7 +37,7 @@
   {% endif %}
 </section>
 
-<div class="row"><h2>{{ t('situation') }}</h2><a href="/cotisations/export.csv?annee={{ annee }}">{{ t('export_csv') }}</a></div>
+<div class="row"><h2>{{ t('situation') }}</h2><a href="/cotisations/export.csv?annee={{ annee }}">{{ t('export_csv') }}</a> <a href="/cotisations/export.xlsx?annee={{ annee }}">{{ t('export_xlsx') }}</a></div>
 <div class="table-wrap"><table>
   <thead><tr><th>{{ t('acronym') }}</th><th>{{ t('due') }}</th><th>{{ t('paid') }}</th><th>{{ t('balance') }}</th><th>{{ t('deadline') }}</th><th>{{ t('status') }}</th></tr></thead>
   <tbody>

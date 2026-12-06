@@ -6,7 +6,7 @@ from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import acces, finance, gouvernance, imports, models, stats
+from .. import acces, apikeys, exports, finance, gouvernance, imports, models, stats
 from ..audit import log_action
 from ..database import get_db
 from ..deps import get_current_user, require_admin, require_internal, require_member_manager
@@ -36,6 +36,7 @@ def dashboard(request: Request, user: models.User = Depends(require_internal), d
             expirent=[m for m in mandats if m.echeance == "bientot"],
             expires=[m for m in mandats if m.echeance == "expire"],
             composition=gouvernance.composition_organes(db),
+            consultations_ouvertes=db.query(models.Consultation).filter_by(statut="ouverte").count(),
         )
     if user.can_view_finances:
         ctx["sit"] = finance.situation(db, today.year)
@@ -150,8 +151,14 @@ def faitiere_detail(faitiere_id: int, request: Request, user: models.User = Depe
     dash = stats.dossier(db, item, stats.current_year()) if (not user.is_internal or user.can("ecoles")) else None
     annonces = db.query(models.Annonce).filter(or_(models.Annonce.faitiere_id.is_(None), models.Annonce.faitiere_id == item.id)) \
         .order_by(models.Annonce.id.desc()).limit(3).all() if dash else []
+    # Alertes : ce qui mérite l'attention de la faîtière (ou de qui consulte sa fiche) en un coup d'œil.
+    echeances_en_alerte = [e for e in echeances if e.statut in ("en_retard", "impaye", "partiel")]
+    ouvertes = db.query(models.Consultation).filter_by(statut="ouverte").all()
+    repondu_ids = {r.consultation_id for r in db.query(models.ReponseConsultation.consultation_id).filter_by(faitiere_id=item.id)}
+    consultations_en_attente = [c for c in ouvertes if c.id not in repondu_ids]
     return render(request, "faitiere_detail.html", user, item=item, show_dues=show_dues, dash=dash, annonces=annonces,
-                  annee=stats.current_year(),
+                  annee=stats.current_year(), echeances_en_alerte=echeances_en_alerte,
+                  consultations_en_attente=consultations_en_attente,
                   echeances=echeances, fcfa=finance.fcfa, pieces=pieces, piece_types=models.MEMBRE_PIECE_TYPES)
 
 
@@ -346,6 +353,19 @@ def audit_csv(q: str = "", action: str = "", entity: str = "", personne: str = "
                     headers={"Content-Disposition": 'attachment; filename="journal-audit.csv"', "Cache-Control": "private, no-store"})
 
 
+@router.get("/audit.xlsx")
+def audit_xlsx(q: str = "", action: str = "", entity: str = "", personne: str = "", debut: str = "", fin: str = "",
+              sensibles: str = "", user: models.User = Depends(require_admin), db: Session = Depends(get_db)):
+    from .. import audit
+
+    entries = audit.filter_query(db, q, action, entity, personne, debut, fin, bool(sensibles)).limit(20000).all()
+    log_action(db, user, "export", "audit", None, f"{len(entries)} ligne(s)")
+    db.commit()
+    resp = exports.to_xlsx(audit.to_rows(entries), "journal-audit.xlsx", "Audit")
+    resp.headers["Cache-Control"] = "private, no-store"
+    return resp
+
+
 @router.post("/users/{user_id}/password")
 def user_reset_password(user_id: int, password: str = Form(...), user: models.User = Depends(require_admin),
                         db: Session = Depends(get_db)):
@@ -379,3 +399,41 @@ def user_set_origin(user_id: int, origine_id: str = Form(""), user: models.User 
     log_action(db, user, "origine", "user", target.id, f"{target.email} -> {oid}")
     db.commit()
     return _redirect("/users")
+
+
+# ---------- Clés API partenaires ----------
+
+@router.get("/api-keys")
+def api_keys_list(request: Request, user: models.User = Depends(require_admin), db: Session = Depends(get_db)):
+    items = db.query(models.ApiKey).order_by(models.ApiKey.created_at.desc()).all()
+    return render(request, "api_keys_list.html", user, items=items, plain=None)
+
+
+@router.post("/api-keys")
+def api_key_create(request: Request, label: str = Form(...), user: models.User = Depends(require_admin),
+                   db: Session = Depends(get_db)):
+    label = clean(label)
+    if not label or len(label) > 255:
+        raise HTTPException(status_code=400, detail="Libellé obligatoire")
+    plain, prefix, key_hash = apikeys.generate()
+    item = models.ApiKey(label=label, key_prefix=prefix, key_hash=key_hash, created_by_id=user.id)
+    db.add(item)
+    db.flush()
+    log_action(db, user, "creation", "api_key", item.id, label)
+    db.commit()
+    # La clé en clair n'est jamais stockée : elle n'est montrée qu'ici, dans cette seule réponse
+    # (pas de redirection, pour ne jamais la faire transiter par une URL ni l'historique du navigateur).
+    items = db.query(models.ApiKey).order_by(models.ApiKey.created_at.desc()).all()
+    return render(request, "api_keys_list.html", user, items=items, plain=plain)
+
+
+@router.post("/api-keys/{key_id}/revoke")
+def api_key_revoke(key_id: int, user: models.User = Depends(require_admin), db: Session = Depends(get_db)):
+    item = db.get(models.ApiKey, key_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Clé introuvable")
+    if item.is_active:
+        item.revoked_at = datetime.datetime.utcnow()
+        log_action(db, user, "revocation", "api_key", item.id, item.label)
+        db.commit()
+    return _redirect("/api-keys")

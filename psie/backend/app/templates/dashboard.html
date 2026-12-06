@@ -18,11 +18,12 @@
   {% for key in categories %}{% if par_categorie[key] %}<div class="tile"><div class="num">{{ par_categorie[key] }}</div><div>{{ lbl('categorie', key) }}</div></div>{% endif %}{% endfor %}
 </div>
 {% endif %}
-{% if demandes_ouvertes is defined or appels is defined or a_signer is defined %}
+{% if demandes_ouvertes is defined or appels is defined or a_signer is defined or consultations_ouvertes is defined %}
 <div class="tiles">
   {% if demandes_ouvertes is defined %}<div class="tile"><div class="num"><a href="/adhesions">{{ demandes_ouvertes }}</a></div><div>{{ t('dash_open_requests') }}</div></div>{% endif %}
   {% if appels is defined %}<div class="tile"><div class="num"><a href="/appels">{{ appels | length }}</a></div><div>{{ t('dash_calls') }}</div></div>{% endif %}
   {% if a_signer is defined %}<div class="tile"><div class="num"><a href="/depenses">{{ a_signer }}</a></div><div>{{ t('dash_to_sign') }}</div></div>{% endif %}
+  {% if consultations_ouvertes is defined %}<div class="tile"><div class="num"><a href="/consultations">{{ consultations_ouvertes }}</a></div><div>{{ t('dash_open_consultations') }}</div></div>{% endif %}
 </div>
 {% endif %}
 

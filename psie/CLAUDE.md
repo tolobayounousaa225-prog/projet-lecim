@@ -33,7 +33,7 @@ dans son propre dépôt/déploiement plus tard. **Ne jamais mélanger avec le co
   `psie-ci.org`, à vérifier). Vitrine publique = dépôt GitHub séparé `PSIE` → GitHub Pages, qui
   consomme `/api/public/vitrine.json` et `/api/public/site.json` de l'application.
 
-## État d'avancement (au 2026-12-05)
+## État d'avancement (au 2026-12-06)
 
 Phases 1 à 4 et 6 du cahier des charges construites : annuaire des 6 faîtières, mandats, cotisations
 annuelles et exceptionnelles (paiements échelonnés, reçus PDF numérotés, attestations, relances
@@ -71,6 +71,16 @@ exécute réellement.
 | Rappels par SMS | **bloqué : fournisseur SMS et compte/clé API à préciser avec l'utilisateur** |
 | Relecture des traductions arabes | à faire (revue par Claude, validation finale par un locuteur natif requise) |
 
+### Deuxième vague de nouveautés (demandée le 2026-12-06, 5 validées sur 10 proposées : « je valide 2 3 4 8 10 »)
+
+| Nouveauté | Statut |
+|---|---|
+| Export Excel (.xlsx) en plus du CSV existant | **fait** (2026-12-06) : `app/exports.py` (`to_xlsx()`, openpyxl), routes `.xlsx` ajoutées en miroir de chaque export CSV existant (statistiques, écoles par faîtière, cotisations, état financier, audit). Chaque export factorise désormais ses lignes dans une fonction `_rows()`/`to_rows()` partagée entre le CSV et le XLSX. Testé dans `test_exports_xlsx.py` |
+| API publique documentée + clés API révocables | **fait** (2026-12-06) : `app/apikeys.py` (jeton `psie_…`, empreinte SHA-256, jamais stocké en clair, montré une seule fois à la création), routeur `routers/api_partenaires.py` (`GET /api/v1/statistiques`, `/manuels-homologues`, `/faitieres`, limités en débit, mêmes données agrégées que `/api/public/vitrine.json` mais traçables/révocables), page d'administration `/api-keys` (rubrique admin uniquement, modèle `ApiKey`, migration `0018`). Testé dans `test_api_partenaires.py` |
+| Statistiques pluriannuelles (comparaison dans le temps) | **fait** (2026-12-06) : `stats.evolution()` existait déjà pour les vues interne/faîtière ; ajout du graphique multi-années manquant sur `/statistiques-publiques` (`charts.line_multi`/`line_multi_from`, nouveau) et comparaison « faîtière vs moyenne nationale » sur la fiche d'une faîtière (`_stats_blocks.html`) |
+| Tableau de bord par faîtière avec alertes | **fait** (2026-12-06) : tuile « consultations ouvertes » sur `/admin`, carte « Alertes » (échéances en retard, étapes du dossier à compléter, consultations en attente) en tête de `/faitieres/{id}`, ancrée vers les sections concernées (`#dues`, `#dossier`, `/consultations`). Testé dans `test_alerts_dashboard.py` |
+| Graphiques interactifs (survol, légende cliquable) | **fait** (2026-12-06) : `<title>` natifs sur chaque barre/segment (infobulle au survol, zéro JS), légendes cliquables (`data-series`, classe `chart-hidden`) pour isoler une série, petit ajout vanilla-JS dans `psie.js` suivant son motif IIFE existant — l'invariant « aucun `<script>` dans les pages, un seul site-wide » reste respecté. Testé dans l'extension de `test_charts.py` |
+
 ## Contraintes de la machine locale
 
 - `psycopg2-binary` (dans `requirements.txt`) est bloqué par Smart App Control sur cette machine :
@@ -98,3 +108,10 @@ exécute réellement.
   `routers/admin.py` indexait `URL_OF[key]` pour chaque rubrique visible par l'utilisateur sans entrée
   pour « commissions », ce qui faisait échouer `/admin` (KeyError) pour tout compte y ayant accès.
   Détecté par la suite de tests, corrigé.
+- **2026-12-06** : deuxième vague de nouveautés — export Excel, API publique à clés révocables,
+  statistiques pluriannuelles, tableau de bord par faîtière avec alertes, graphiques interactifs
+  (voir tableau ci-dessus). 5 des 10 propositions validées par l'utilisateur (« je valide 2 3 4 8
+  10 »), toutes livrées et testées. À cette occasion, correction d'une régression introduite dans
+  la même session : la regex `_ECOLES_PATH` d'`acces.py` ne reconnaissait pas les nouvelles routes
+  `export-ecoles.xlsx`, ce qui les aurait fait contrôler par la rubrique « membres » au lieu de
+  « écoles » dans `visibility_guard`. Aucune de ces nouveautés n'est encore commitée/poussée.

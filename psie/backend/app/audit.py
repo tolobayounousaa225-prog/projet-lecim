@@ -84,11 +84,17 @@ def _safe(value: str | None) -> str:
     return "'" + v if v[:1] in ("=", "+", "-", "@") else v        # neutralise les formules Excel
 
 
+def to_rows(entries) -> list[list]:
+    rows = [["Date", "Personne", "Action", "Objet", "N°", "Détail", "Sensible"]]
+    for a in entries:
+        rows.append([a.created_at.strftime("%Y-%m-%d %H:%M:%S"), _safe(a.user_email), _safe(a.action), _safe(a.entity),
+                     a.entity_id or "", _safe(a.detail), "oui" if is_sensitive(a) else ""])
+    return rows
+
+
 def to_csv(entries) -> str:
     out = io.StringIO()
     w = csv.writer(out, delimiter=";")
-    w.writerow(["Date", "Personne", "Action", "Objet", "N°", "Détail", "Sensible"])
-    for a in entries:
-        w.writerow([a.created_at.strftime("%Y-%m-%d %H:%M:%S"), _safe(a.user_email), _safe(a.action), _safe(a.entity),
-                    a.entity_id or "", _safe(a.detail), "oui" if is_sensitive(a) else ""])
+    for row in to_rows(entries):
+        w.writerow(row)
     return "﻿" + out.getvalue()

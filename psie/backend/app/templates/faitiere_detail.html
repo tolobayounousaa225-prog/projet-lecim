@@ -5,6 +5,19 @@
   <h1>{{ item.sigle }} <small>{{ item.nom }}</small></h1>
   {% if user.can_manage_members %}<a class="btn" href="/faitieres/{{ item.id }}/edit">{{ t('edit') }}</a>{% endif %}
 </div>
+
+{% set missing_steps = (dash.total - dash.done) if dash else 0 %}
+{% if echeances_en_alerte or consultations_en_attente or missing_steps %}
+<section class="card alert-card">
+  <h2>{{ t('e_alerts') }}</h2>
+  <ul class="linklist">
+    {% if echeances_en_alerte %}<li><span class="badge en_retard">{{ echeances_en_alerte | length }}</span> {{ t('e_alert_dues') }} <a href="#dues">{{ t('e_see') }}</a></li>{% endif %}
+    {% if missing_steps %}<li><span class="badge en_retard">{{ missing_steps }}</span> {{ t('e_alert_missing_steps') }} <a href="#dossier">{{ t('e_see') }}</a></li>{% endif %}
+    {% if consultations_en_attente %}<li><span class="badge en_retard">{{ consultations_en_attente | length }}</span> {{ t('e_alert_consultations') }} <a href="/consultations">{{ t('e_see') }}</a></li>{% endif %}
+  </ul>
+</section>
+{% endif %}
+
 {% if dash %}
 <section class="card">
   <h2>{{ t('e_dashboard') }} <small>{{ annee }}</small></h2>
@@ -17,7 +30,7 @@
   </div>
   <div class="two">
     <div>
-      <h3>{{ t('e_dossier') }} — {{ dash.percent }} %</h3>
+      <h3 id="dossier">{{ t('e_dossier') }} — {{ dash.percent }} %</h3>
       <progress max="{{ dash.total }}" value="{{ dash.done }}">{{ dash.percent }} %</progress>
       <ul class="linklist">{% for key, ok, url in dash.steps %}<li>{{ '✔' if ok else '○' }} <a href="{{ url }}">{{ t(key) }}</a></li>{% endfor %}</ul>
     </div>
@@ -55,7 +68,7 @@
 
 {% if show_dues %}
 <section class="card">
-  <div class="row"><h2>{{ t('nav_dues') }}</h2><a href="/faitieres/{{ item.id }}/releve.pdf" target="_blank">{{ t('statement_pdf') }}</a></div>
+  <div class="row"><h2 id="dues">{{ t('nav_dues') }}</h2><a href="/faitieres/{{ item.id }}/releve.pdf" target="_blank">{{ t('statement_pdf') }}</a></div>
   <div class="table-wrap"><table>
     <thead><tr><th>{{ t('name') }}</th><th>{{ t('due') }}</th><th>{{ t('paid') }}</th><th>{{ t('deadline') }}</th><th>{{ t('status') }}</th><th><span class="sr-only">{{ t('a11y_actions') }}</span></th></tr></thead>
     <tbody>

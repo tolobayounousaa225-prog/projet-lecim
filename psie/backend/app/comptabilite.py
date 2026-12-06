@@ -312,30 +312,35 @@ def etat_financier(db: Session, annee: int, periode: str = "annee") -> dict:
     }
 
 
+def etat_rows(e: dict) -> list[list]:
+    rows = [[f"État financier PSIE — {e['periode_label']} {e['annee']}", f"du {e['debut']} au {e['fin']}"], []]
+    rows.append(["RECETTES", "FCFA"])
+    for k, v in e["recettes"].items():
+        rows.append([k, v])
+    rows.append(["Total recettes", e["total_recettes"]])
+    rows.append([])
+    rows.append(["DÉPENSES", "FCFA"])
+    for k, v in e["depenses"].items():
+        rows.append([k, v])
+    rows.append(["Total dépenses", e["total_depenses"]])
+    rows.append([])
+    rows.append(["SOLDE (recettes - dépenses)", e["solde"]])
+    rows.append(["Dépenses engagées non payées", e["engagements_non_payes"]])
+    rows.append(["Dons en nature (valeur estimée, hors caisse)", e["dons_en_nature"]])
+    if e["comparaison"]:
+        rows.append([])
+        rows.append(["BUDGET", "Prévu", "Réalisé", "Écart"])
+        for c in e["comparaison"]:
+            rows.append([f"{'Recettes' if c['sens'] == 'recette' else 'Dépenses'} — {c['categorie']}",
+                        c["prevu"], c["reel"], c["ecart"]])
+    return rows
+
+
 def etat_csv(e: dict) -> str:
     import csv
     import io
     out = io.StringIO()
     w = csv.writer(out)
-    w.writerow([f"État financier PSIE — {e['periode_label']} {e['annee']}", f"du {e['debut']} au {e['fin']}"])
-    w.writerow([])
-    w.writerow(["RECETTES", "FCFA"])
-    for k, v in e["recettes"].items():
-        w.writerow([k, v])
-    w.writerow(["Total recettes", e["total_recettes"]])
-    w.writerow([])
-    w.writerow(["DÉPENSES", "FCFA"])
-    for k, v in e["depenses"].items():
-        w.writerow([k, v])
-    w.writerow(["Total dépenses", e["total_depenses"]])
-    w.writerow([])
-    w.writerow(["SOLDE (recettes - dépenses)", e["solde"]])
-    w.writerow(["Dépenses engagées non payées", e["engagements_non_payes"]])
-    w.writerow(["Dons en nature (valeur estimée, hors caisse)", e["dons_en_nature"]])
-    if e["comparaison"]:
-        w.writerow([])
-        w.writerow(["BUDGET", "Prévu", "Réalisé", "Écart"])
-        for c in e["comparaison"]:
-            w.writerow([f"{'Recettes' if c['sens'] == 'recette' else 'Dépenses'} — {c['categorie']}",
-                        c["prevu"], c["reel"], c["ecart"]])
+    for row in etat_rows(e):
+        w.writerow(row)
     return out.getvalue()

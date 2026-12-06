@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ t('nav_audit') }}{% endblock %}
 {% block content %}
-<div class="row"><h1>{{ t('nav_audit') }} <small>{{ total }}</small></h1><a class="btn" href="/audit.csv?{{ qs }}">{{ t('e_export') }}</a></div>
+<div class="row"><h1>{{ t('nav_audit') }} <small>{{ total }}</small></h1><a class="btn" href="/audit.csv?{{ qs }}">{{ t('export_csv') }}</a> <a href="/audit.xlsx?{{ qs }}">{{ t('export_xlsx') }}</a></div>
 <form method="get" class="card grid">
   <label>{{ t('d_search') }}<input name="q" value="{{ f.q or '' }}"></label>
   <label>{{ t('user') }}<input name="personne" value="{{ f.personne or '' }}" placeholder="@"></label>

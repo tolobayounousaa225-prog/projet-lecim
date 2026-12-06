@@ -54,3 +54,15 @@ def test_statistiques_publiques_page_is_open_to_everyone(anon, setup, db):
 
     data = anon.get("/api/public/vitrine.json").json()
     assert "statistiques" in data and data["statistiques"]["annee"] == YEAR
+
+
+def test_statistiques_publiques_shows_a_multi_year_trend_without_naming_a_faitiere(anon, setup, db):
+    a, _ = setup
+    rep = client_for("rep-a@psie.ci")
+    rep.post(f"/faitieres/{a.id}/ecoles", data={"nom": "Ecole Al Amine", "niveau": "primaire", "directeur": "M. Kone"})
+    e = db.query(models.Ecole).one()
+    for y in (YEAR - 1, YEAR):
+        rep.post(f"/faitieres/{a.id}/ecoles/{e.id}/recensement", data={"annee": str(y), "eleves": "300"})
+
+    page = anon.get("/statistiques-publiques").text
+    assert "<svg" in page and "Ecole Al Amine" not in page and "LECIM" not in page and "IQRA" not in page

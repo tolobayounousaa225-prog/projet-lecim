@@ -29,7 +29,7 @@ SECTIONS = {
 SECTION_KEYS = tuple(SECTIONS)
 
 # Rubriques d'administration : réservées à l'administrateur, hors de cette grille.
-ADMIN_ONLY_PREFIXES = ("/users", "/audit", "/acces")
+ADMIN_ONLY_PREFIXES = ("/users", "/audit", "/acces", "/api-keys")
 
 # Valeurs par défaut : chaque secrétariat ne voit que ce qui le concerne.
 DEFAULTS: dict[str, dict[str, int]] = {
@@ -60,7 +60,7 @@ _PREFIXES = (
     ("/gestion", "contenu"),
     ("/commissions", "commissions"),
 )
-_ECOLES_PATH = re.compile(r"/faitieres/\d+/(ecoles|statistiques|export-ecoles\.csv)(/.*)?")
+_ECOLES_PATH = re.compile(r"/faitieres/\d+/(ecoles|statistiques|export-ecoles\.(csv|xlsx))(/.*)?")
 _FINANCE_DOCS = re.compile(r"/faitieres/\d+/(attestation|releve)\.pdf")
 
 

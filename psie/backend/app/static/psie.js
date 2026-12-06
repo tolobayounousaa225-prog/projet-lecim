@@ -94,4 +94,23 @@
   document.querySelectorAll("select[data-autosubmit]").forEach(function (sel) {
     sel.addEventListener("change", function () { if (sel.form) sel.form.submit(); });
   });
+
+  // Graphiques : cliquer (ou Entrée/Espace) sur une entrée de légende isole/réaffiche sa série
+  // dans le même graphique (barres empilées ou courbes comparées), sans rien recharger.
+  function toggleSeries(item) {
+    var svg = item.closest("svg");
+    if (!svg) return;
+    var series = item.getAttribute("data-series");
+    var off = item.classList.toggle("off");
+    item.setAttribute("aria-pressed", off ? "true" : "false");
+    svg.querySelectorAll('[data-series="' + series + '"]').forEach(function (el) {
+      if (!el.classList.contains("legend-item")) el.classList.toggle("chart-hidden", off);
+    });
+  }
+  document.querySelectorAll(".chart .legend-item").forEach(function (item) {
+    item.addEventListener("click", function () { toggleSeries(item); });
+    item.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSeries(item); }
+    });
+  });
 })();

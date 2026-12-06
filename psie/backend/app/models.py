@@ -1559,3 +1559,23 @@ class ReponseConsultation(Base):
     updated_at: Mapped[datetime.datetime | None] = mapped_column(DateTime, nullable=True)
 
     faitiere: Mapped["Faitiere"] = relationship()
+
+
+class ApiKey(Base):
+    """Clé d'accès à l'API partenaires (`/api/v1/...`) : jamais stockée en clair, seulement son
+    empreinte. La vitrine publique (`/api/public/...`) n'en a pas besoin, elle reste anonyme."""
+
+    __tablename__ = "api_keys"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    label: Mapped[str] = mapped_column(String(255), nullable=False)
+    key_prefix: Mapped[str] = mapped_column(String(12), nullable=False)          # affiché pour identifier la clé sans la révéler
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+    last_used_at: Mapped[datetime.datetime | None] = mapped_column(DateTime, nullable=True)
+    revoked_at: Mapped[datetime.datetime | None] = mapped_column(DateTime, nullable=True)
+
+    @property
+    def is_active(self) -> bool:
+        return self.revoked_at is None

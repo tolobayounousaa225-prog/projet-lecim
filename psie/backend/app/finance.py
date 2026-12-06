@@ -280,14 +280,20 @@ def comparatif_faitieres(db: Session, annee: int) -> dict:
     }
 
 
+def situation_rows(data: dict) -> list[list]:
+    rows = [["Faîtière", "Libellé", "Dû (FCFA)", "Payé (FCFA)", "Solde (FCFA)", "Date limite", "Statut"]]
+    for e in data["rows"]:
+        rows.append([e.faitiere.sigle, e.libelle, e.montant_du, e.montant_paye, e.solde,
+                     e.date_limite.isoformat() if e.date_limite else "", e.statut])
+    rows.append(["TOTAL", "", data["total_du"], data["total_paye"], data["reste"], "", f"{data['taux']} %"])
+    return rows
+
+
 def situation_csv(data: dict) -> str:
     out = io.StringIO()
     writer = csv.writer(out)
-    writer.writerow(["Faîtière", "Libellé", "Dû (FCFA)", "Payé (FCFA)", "Solde (FCFA)", "Date limite", "Statut"])
-    for e in data["rows"]:
-        writer.writerow([e.faitiere.sigle, e.libelle, e.montant_du, e.montant_paye, e.solde,
-                         e.date_limite or "", e.statut])
-    writer.writerow(["TOTAL", "", data["total_du"], data["total_paye"], data["reste"], "", f"{data['taux']} %"])
+    for row in situation_rows(data):
+        writer.writerow(row)
     return out.getvalue()
 
 

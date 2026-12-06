@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
 from sqlalchemy.orm import Session
 
-from .. import finance, models, pdfs
+from .. import exports, finance, models, pdfs
 from ..audit import log_action
 from ..config import settings
 from ..database import get_db
@@ -85,6 +85,14 @@ def cotisations_csv(annee: int | None = None, user: models.User = Depends(requir
         "﻿" + content, media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="cotisations-{annee}.csv"'},
     )
+
+
+@router.get("/cotisations/export.xlsx")
+def cotisations_xlsx(annee: int | None = None, user: models.User = Depends(require_finance_read),
+                     db: Session = Depends(get_db)):
+    annee = annee or datetime.date.today().year
+    rows = finance.situation_rows(finance.situation(db, annee))
+    return exports.to_xlsx(rows, f"cotisations-{annee}.xlsx", "Cotisations")
 
 
 @router.post("/cotisations/bareme")
