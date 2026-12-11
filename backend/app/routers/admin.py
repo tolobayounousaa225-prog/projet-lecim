@@ -271,8 +271,7 @@ def dashboard(
         .first()
     )
 
-    hour = datetime.datetime.now().hour
-    greeting = "Bonjour" if 5 <= hour < 18 else "Bonsoir"
+    greeting = "Assalamou Aleykoum"
 
     return templates.TemplateResponse(
         request,
