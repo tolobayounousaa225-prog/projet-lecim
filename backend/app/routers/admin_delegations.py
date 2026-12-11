@@ -85,10 +85,29 @@ def delegations_bilan_national(
 ):
     annee, debut, fin = _bilan_period(annee_scolaire)
     bilan = delegations_national_bilan(db, debut, fin, annee)
+
+    # Barres comparatives (reunions par delegation, toutes regions confondues) —
+    # meme technique SVG faite main que les autres pages de comparatif, et meme
+    # code couleur que les pills du tableau (alerte=rouge, surveillance=or, actif=vert).
+    toutes_delegations = [ligne for region in bilan["regions"] for ligne in region["delegations"]]
+    reunions_rows = sorted(toutes_delegations, key=lambda l: l["reunions"], reverse=True)
+    reunions_bar_width = 440
+    reunions_max = max([1] + [l["reunions"] for l in reunions_rows])
+    niveau_color = {"alerte": "#c0392b", "surveillance": "var(--gold)", "actif": "var(--green)"}
+    for l in reunions_rows:
+        l["bar_width"] = round((l["reunions"] / reunions_max) * reunions_bar_width)
+        l["bar_color"] = niveau_color[l["niveau"]]
+
     return templates.TemplateResponse(
         request,
         "admin/delegations_bilan_national.html",
-        {"admin": user, "bilan": bilan, "active": "delegations"},
+        {
+            "admin": user,
+            "bilan": bilan,
+            "active": "delegations",
+            "reunions_rows": reunions_rows,
+            "reunions_bar_width": reunions_bar_width,
+        },
     )
 
 
