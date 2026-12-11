@@ -151,10 +151,41 @@ def executif_comparatif_regions(
 ):
     annee = annee_scolaire or current_annee_scolaire()
     data = comparatif_regions(db, annee)
+
+    # Barres comparatives — meme technique SVG faite main que les pages
+    # finances/evolution et admin/dashboard (pas de dependance JS externe).
+    reussite_rows = sorted(
+        [d for d in data if d["taux_reussite"] is not None],
+        key=lambda d: d["taux_reussite"],
+        reverse=True,
+    )
+    reussite_bar_width = 440
+    for r in reussite_rows:
+        r["bar_width"] = round(r["taux_reussite"] / 100 * reussite_bar_width)
+        r["bar_color"] = (
+            "var(--green)" if r["taux_reussite"] >= 60
+            else ("var(--gold)" if r["taux_reussite"] >= 40 else "#c0392b")
+        )
+
+    ecoles_rows = sorted(data, key=lambda d: d["ecoles"], reverse=True)
+    ecoles_max = max([1] + [d["ecoles"] for d in ecoles_rows])
+    ecoles_bar_width = 440
+    for r in ecoles_rows:
+        r["bar_width"] = round((r["ecoles"] / ecoles_max) * ecoles_bar_width)
+
     return templates.TemplateResponse(
         request,
         "admin/executif_comparatif_regions.html",
-        {"admin": user, "active": "executif", "data": data, "annee_scolaire": annee},
+        {
+            "admin": user,
+            "active": "executif",
+            "data": data,
+            "annee_scolaire": annee,
+            "reussite_rows": reussite_rows,
+            "reussite_bar_width": reussite_bar_width,
+            "ecoles_rows": ecoles_rows,
+            "ecoles_bar_width": ecoles_bar_width,
+        },
     )
 
 

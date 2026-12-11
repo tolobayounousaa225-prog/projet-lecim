@@ -6,6 +6,47 @@
 
 {% if data %}
 <p><a href="/admin/executif/comparatif-regions/export.pdf?annee_scolaire={{ annee_scolaire }}">Exporter en PDF</a></p>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; margin-bottom:26px;">
+  {% if reussite_rows %}
+  <div class="form-card" style="max-width:none;">
+    <strong style="color:var(--green-dark)">Taux de réussite aux examens par région</strong>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+      {% for row in reussite_rows %}
+      <div>
+        <div style="display:flex; justify-content:space-between; font-size:0.83rem; margin-bottom:4px;">
+          <span style="color:var(--text-dark); font-weight:600;">{{ row.region }}</span>
+          <span style="color:var(--text-muted);">{{ row.taux_reussite }}%</span>
+        </div>
+        <svg viewBox="0 0 {{ reussite_bar_width }} 12" style="width:100%; max-width:{{ reussite_bar_width }}px; height:12px; display:block;">
+          <rect x="0" y="0" width="{{ reussite_bar_width }}" height="12" rx="6" style="fill:var(--cream);"></rect>
+          <rect x="0" y="0" width="{{ row.bar_width }}" height="12" rx="6" style="fill:{{ row.bar_color }};"></rect>
+        </svg>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="form-card" style="max-width:none;">
+    <strong style="color:var(--green-dark)">Écoles affiliées par région</strong>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+      {% for row in ecoles_rows %}
+      <div>
+        <div style="display:flex; justify-content:space-between; font-size:0.83rem; margin-bottom:4px;">
+          <span style="color:var(--text-dark); font-weight:600;">{{ row.region }}</span>
+          <span style="color:var(--text-muted);">{{ row.ecoles }}</span>
+        </div>
+        <svg viewBox="0 0 {{ ecoles_bar_width }} 12" style="width:100%; max-width:{{ ecoles_bar_width }}px; height:12px; display:block;">
+          <rect x="0" y="0" width="{{ ecoles_bar_width }}" height="12" rx="6" style="fill:var(--cream);"></rect>
+          <rect x="0" y="0" width="{{ row.bar_width }}" height="12" rx="6" style="fill:var(--green);"></rect>
+        </svg>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
 <table>
   <thead>
     <tr><th>Région</th><th>Écoles affiliées</th><th>Effectifs déclarés</th><th>Inscrits aux examens</th><th>Admis</th><th>Taux de réussite</th></tr>
