@@ -282,6 +282,22 @@ async def flag_admin_success_redirect(request: Request, call_next):
     return response
 
 
+@app.middleware("http")
+async def revalidate_static_assets(request: Request, call_next):
+    """Sans ceci, un navigateur garde en cache heuristique admin.css/script.js
+    indéfiniment (StaticFiles ne pose pas de Cache-Control) — un déploiement
+    qui modifie ces fichiers n'est alors visible qu'après un rechargement forcé
+    (Ctrl+F5), ce qui a déjà produit des pages admin visuellement cassées
+    (icônes énormes faute de règles CSS appliquées) pour des utilisateurs déjà
+    connectés. `no-cache` force une revalidation (requête conditionnelle via
+    ETag/Last-Modified, déjà fournis par StaticFiles) à chaque chargement,
+    sans retélécharger le fichier s'il n'a pas changé."""
+    response = await call_next(request)
+    if request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 static_dir = Path(__file__).resolve().parent / "static"
 app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
