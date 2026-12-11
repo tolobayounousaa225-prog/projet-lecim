@@ -1,8 +1,17 @@
 {% extends "admin/base.html" %}
 {% block title %}Tableau de bord{% endblock %}
 {% block content %}
-<h1>Bienvenue, {{ admin.full_name }}</h1>
-<p style="color:var(--text-muted); margin-top:-14px; margin-bottom:26px;">{{ admin.poste_label }}</p>
+
+<div class="dash-hero">
+  <div class="dash-hero-text">
+    <span class="eyebrow">{{ greeting }}</span>
+    <h1>{{ admin.full_name }}</h1>
+    <p class="sub">{{ admin.poste_label }} · LECIM</p>
+  </div>
+  <div class="dash-hero-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="M3 8v8l9 5 9-5V8"/></svg>
+  </div>
+</div>
 
 {% set pending = admin.pending_action_counts() %}
 {% set pending_meta = {
@@ -11,16 +20,21 @@
   'cartes_scolaires': {'label': "carte(s) scolaire(s) à valider", 'url': '/admin/cartes-scolaires'},
   'demandes_etablissements': {'label': "demande(s) d'établissement à traiter", 'url': '/admin/demandes-etablissements'},
   'messagerie': {'label': "message(s) d'établissement non lu(s)", 'url': '/admin/messagerie'},
+  'messagerie_delegations': {'label': "message(s) de délégation non lu(s)", 'url': '/admin/messagerie-delegations'},
   'dons': {'label': "don(s) déclaré(s) à confirmer", 'url': '/admin/dons'},
   'ressources': {'label': "ressource(s) pédagogique(s) à publier", 'url': '/admin/ressources-pedagogiques'},
+  'matrices_action': {'label': "action(s) en retard dans les matrices", 'url': '/admin/matrices-action'},
 } %}
 {% if pending %}
-<div class="form-card pending-actions-card" style="max-width:none; margin-bottom:24px; border-left:4px solid #dc3545;">
-  <strong style="color:var(--green-dark)">📋 À traiter</strong>
-  <ul class="pending-actions-list">
+<div class="pending-card">
+  <div class="pending-card-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 3h6v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V3Z"/><path d="m9.5 13 2 2 3-3"/></svg>
+    <strong>À traiter</strong>
+  </div>
+  <ul class="pending-list">
     {% for key, count in pending.items() %}
     {% if key in pending_meta %}
-    <li><a href="{{ pending_meta[key].url }}"><span class="nav-badge">{{ count }}</span> {{ pending_meta[key].label }}</a></li>
+    <li><a href="{{ pending_meta[key].url }}">{{ pending_meta[key].label }} <span class="nav-badge">{{ count }}</span></a></li>
     {% endif %}
     {% endfor %}
   </ul>
@@ -28,9 +42,12 @@
 {% endif %}
 
 {% if unread_notifications %}
-<div class="form-card" style="max-width:none; margin-bottom:24px; border-left:4px solid var(--gold);">
-  <strong style="color:var(--green-dark)">🔔 {{ unread_notifications|length }} nouvelle(s) notification(s)</strong>
-  <ul style="margin:12px 0 0; padding-left:20px; color:var(--text-dark); font-size:0.9rem; line-height:1.8;">
+<div class="info-card" style="margin-bottom:24px; border-left:4px solid var(--gold);">
+  <div class="info-card-label">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    {{ unread_notifications|length }} nouvelle(s) notification(s)
+  </div>
+  <ul style="margin:4px 0 0; padding-left:20px; color:var(--text-dark); font-size:0.9rem; line-height:1.8;">
     {% for n in unread_notifications[:5] %}
     <li>{{ n.message }} <span style="color:var(--text-muted); font-size:0.8rem;">— {{ n.created_at.strftime("%d/%m/%Y %H:%M") }}</span></li>
     {% endfor %}
@@ -39,54 +56,72 @@
 </div>
 {% endif %}
 
-{% if ma_carte %}
-<div class="form-card" style="max-width:none; margin-bottom:24px;">
-  <strong style="color:var(--green-dark)">Ma carte de membre</strong>
-  <p style="color:var(--text-muted); margin:8px 0 0;">Statut : {{ ma_carte.status_label }}</p>
-  <p style="margin-top:8px;"><a href="/admin/cartes/mine">Voir le détail →</a></p>
-</div>
-{% endif %}
+<div class="info-card-grid">
+  {% if ma_carte %}
+  <div class="info-card">
+    <div class="info-card-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M14 10h6M14 14h4"/></svg>
+      Ma carte de membre
+    </div>
+    <p class="muted-line">Statut : {{ ma_carte.status_label }}</p>
+    <p style="margin-top:6px;"><a href="/admin/cartes/mine">Voir le détail →</a></p>
+  </div>
+  {% endif %}
 
-{% if admin.attributions %}
-<div class="form-card" style="max-width:none; margin-bottom:30px;">
-  <strong style="color:var(--green-dark)">Vos attributions</strong>
-  <ul style="margin:12px 0 0; padding-left:20px; color:var(--text-muted); font-size:0.9rem; line-height:1.8;">
-    {% for item in admin.attributions %}
-    <li>{{ item }}</li>
-    {% endfor %}
-  </ul>
+  {% if admin.attributions %}
+  <div class="info-card">
+    <div class="info-card-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      Vos attributions
+    </div>
+    <ul style="margin:4px 0 0; padding-left:18px; color:var(--text-muted); font-size:0.88rem; line-height:1.7;">
+      {% for item in admin.attributions %}
+      <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
 </div>
-{% endif %}
 
-{% if counts.reunions is defined or counts.membres is defined or counts.documents is defined or counts.photos is defined %}
-<div class="stats-grid">
-  {% if counts.reunions is defined %}<div class="stat-box"><strong>{{ counts.reunions }}</strong><span>Réunions enregistrées</span></div>{% endif %}
-  {% if counts.membres is defined %}<div class="stat-box"><strong>{{ counts.membres }}</strong><span>Membres au répertoire</span></div>{% endif %}
-  {% if counts.documents is defined %}<div class="stat-box"><strong>{{ counts.documents }}</strong><span>Documents &amp; PV</span></div>{% endif %}
-  {% if counts.photos is defined %}<div class="stat-box"><strong>{{ counts.photos }}</strong><span>Photos publiées</span></div>{% endif %}
-</div>
-{% endif %}
-
-{% if counts.news is defined or counts.activities is defined or counts.messages is defined %}
-<div class="stats-grid">
-  {% if counts.news is defined %}<div class="stat-box"><strong>{{ counts.news }}</strong><span>Actualités publiées</span></div>{% endif %}
-  {% if counts.activities is defined %}<div class="stat-box"><strong>{{ counts.activities }}</strong><span>Activités programmées</span></div>{% endif %}
-  {% if counts.messages is defined %}<div class="stat-box"><strong>{{ counts.messages }}</strong><span>Messages reçus</span></div>{% endif %}
-  {% if counts.unread_messages is defined %}<div class="stat-box"><strong>{{ counts.unread_messages }}</strong><span>Messages non lus</span></div>{% endif %}
+{% set kpi_defs = [
+  ('reunions', 'Réunions enregistrées', '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', ''),
+  ('membres', 'Membres au répertoire', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', ''),
+  ('documents', 'Documents & PV', '<path d="M4 19V6a2 2 0 0 1 2-2h9l5 5v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M14 4v5h5"/><path d="M9 13h6M9 17h6"/>', ''),
+  ('photos', 'Photos publiées', '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 21"/>', ''),
+  ('news', 'Actualités publiées', '<path d="M4 19V6a2 2 0 0 1 2-2h9l5 5v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M9 13h6M9 17h6"/>', ''),
+  ('activities', 'Activités programmées', '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 14l2 2 4-4"/>', ''),
+  ('messages', 'Messages reçus', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', ''),
+  ('unread_messages', 'Messages non lus', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', 'gold'),
+] %}
+{% set has_kpis = kpi_defs|selectattr('0', 'in', counts)|list %}
+{% if has_kpis %}
+<div class="kpi-grid">
+  {% for key, label, path, variant in kpi_defs %}
+  {% if counts[key] is defined %}
+  <div class="kpi-card">
+    <div class="kpi-icon{% if variant %} {{ variant }}{% endif %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ path|safe }}</svg></div>
+    <div class="kpi-body"><strong>{{ counts[key] }}</strong><span>{{ label }}</span></div>
+  </div>
+  {% endif %}
+  {% endfor %}
 </div>
 {% endif %}
 
 {% if admin.can_manage_finances %}
-<p style="color:var(--text-muted)"><a href="/admin/finances">Ouvrir l'espace Finances →</a></p>
+<a href="/admin/finances" class="kpi-card" style="max-width:320px; margin-bottom:16px;">
+  <div class="kpi-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.3"/></svg></div>
+  <div class="kpi-body"><strong>Finances</strong><span>Ouvrir l'espace →</span></div>
+</a>
 {% endif %}
 
 {% if admin.is_admin %}
-<p style="color:var(--text-muted)">{{ counts.users }} compte(s) créé(s) sur la plateforme. <a href="/admin/users">Gérer les comptes &amp; accès →</a></p>
+<a href="/admin/users" class="kpi-card" style="max-width:320px;">
+  <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 9a3 3 0 1 0 0-6"/><path d="M17.5 14.3c2.3.6 3.8 2.3 3.8 5.2"/></svg></div>
+  <div class="kpi-body"><strong>{{ counts.users }}</strong><span>Comptes & accès →</span></div>
+</a>
 {% endif %}
 
 {% if not has_any_module %}
 <div class="empty-state">Aucun module métier ne vous a encore été attribué. Vous pouvez toujours consulter vos notifications et gérer votre carte de membre depuis le menu — contactez l'administrateur pour le reste.</div>
-{% else %}
-<p style="color:var(--text-muted)">Utilisez le menu à gauche pour accéder aux fonctionnalités qui vous ont été attribuées.</p>
 {% endif %}
 {% endblock %}

@@ -271,6 +271,9 @@ def dashboard(
         .first()
     )
 
+    hour = datetime.datetime.now().hour
+    greeting = "Bonjour" if 5 <= hour < 18 else "Bonsoir"
+
     return templates.TemplateResponse(
         request,
         "admin/dashboard.html",
@@ -280,6 +283,7 @@ def dashboard(
             "has_any_module": has_any_module,
             "unread_notifications": unread_notifications,
             "ma_carte": ma_carte,
+            "greeting": greeting,
             "active": "dashboard",
         },
     )

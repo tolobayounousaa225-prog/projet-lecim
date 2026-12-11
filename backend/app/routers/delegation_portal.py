@@ -94,6 +94,9 @@ def delegation_dashboard(
 
     unread_messages = user.unread_messages_count
 
+    hour = datetime.datetime.now().hour
+    greeting = "Bonjour" if 5 <= hour < 18 else "Bonsoir"
+
     return templates.TemplateResponse(
         request,
         "delegation/dashboard.html",
@@ -107,6 +110,7 @@ def delegation_dashboard(
             "jours_sans_reunion": jours_sans_reunion,
             "alerte_inactivite": alerte_inactivite,
             "unread_messages": unread_messages,
+            "greeting": greeting,
             "active": "dashboard",
         },
     )

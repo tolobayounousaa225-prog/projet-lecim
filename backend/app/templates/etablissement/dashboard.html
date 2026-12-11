@@ -1,39 +1,51 @@
 {% extends "etablissement/base.html" %}
 {% block title %}Tableau de bord{% endblock %}
 {% block content %}
-<h1 style="margin-bottom:4px;">Bienvenue, {{ etablissement.nom }}</h1>
-<p style="color:var(--text-muted); margin-top:0;">Espace personnel de votre établissement affilié à la LECIM.</p>
 
-<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:14px; margin:24px 0;">
-  <a href="/etablissement/cotisation" class="form-card" style="max-width:none; text-align:center; text-decoration:none;">
-    <div style="font-size:1.1rem; font-weight:700; color:var(--green-dark);">
-      {% if cotisation and cotisation.statut_paiement == "paye" %}À jour
-      {% elif cotisation %}{{ "{:,}".format(cotisation.montant_du - cotisation.montant_paye).replace(",", " ") }} FCFA restant
-      {% else %}Non renseignée{% endif %}
+<div class="dash-hero">
+  <div class="dash-hero-text">
+    <span class="eyebrow">{{ greeting }}</span>
+    <h1>{{ etablissement.nom }}</h1>
+    <p class="sub">Espace personnel de votre établissement affilié à la LECIM</p>
+  </div>
+  <div class="dash-hero-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M4 21h16"/><path d="M9 21v-6h6v6"/></svg>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <a href="/etablissement/cotisation" class="kpi-card">
+    <div class="kpi-icon{% if not (cotisation and cotisation.statut_paiement == 'paye') %} gold{% endif %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.3"/></svg></div>
+    <div class="kpi-body">
+      <strong style="font-size:1.1rem;">
+        {% if cotisation and cotisation.statut_paiement == "paye" %}À jour
+        {% elif cotisation %}{{ "{:,}".format(cotisation.montant_du - cotisation.montant_paye).replace(",", " ") }} FCFA
+        {% else %}Non renseignée{% endif %}
+      </strong>
+      <span>Cotisation {{ annee }}</span>
     </div>
-    <div style="color:var(--text-muted); font-size:0.85rem;">Cotisation {{ annee }}</div>
   </a>
-  <a href="/etablissement/resultats" class="form-card" style="max-width:none; text-align:center; text-decoration:none;">
-    <div style="font-size:1.6rem; font-weight:700; color:var(--green-dark);">{{ counts.resultats }}</div>
-    <div style="color:var(--text-muted); font-size:0.85rem;">Résultats publiés</div>
+  <a href="/etablissement/resultats" class="kpi-card">
+    <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h9l5 5v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M14 4v5h5"/><path d="m9 13 2 2 4-4"/></svg></div>
+    <div class="kpi-body"><strong>{{ counts.resultats }}</strong><span>Résultats publiés</span></div>
   </a>
-  <a href="/etablissement/enseignants" class="form-card" style="max-width:none; text-align:center; text-decoration:none;">
-    <div style="font-size:1.6rem; font-weight:700; color:var(--green-dark);">{{ counts.enseignants }}</div>
-    <div style="color:var(--text-muted); font-size:0.85rem;">Enseignants au répertoire</div>
+  <a href="/etablissement/enseignants" class="kpi-card">
+    <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+    <div class="kpi-body"><strong>{{ counts.enseignants }}</strong><span>Enseignants au répertoire</span></div>
   </a>
-  <a href="/etablissement/demandes" class="form-card" style="max-width:none; text-align:center; text-decoration:none;">
-    <div style="font-size:1.6rem; font-weight:700; color:var(--green-dark);">{{ counts.demandes_ouvertes }}</div>
-    <div style="color:var(--text-muted); font-size:0.85rem;">Demande(s) en attente de réponse</div>
+  <a href="/etablissement/demandes" class="kpi-card">
+    <div class="kpi-icon{% if counts.demandes_ouvertes %} gold{% endif %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+    <div class="kpi-body"><strong>{{ counts.demandes_ouvertes }}</strong><span>Demande(s) en attente de réponse</span></div>
   </a>
-  <a href="/etablissement/cartes-scolaires" class="form-card" style="max-width:none; text-align:center; text-decoration:none;">
-    <div style="font-size:1.6rem; font-weight:700; color:var(--green-dark);">{{ counts.cartes_en_cours }}</div>
-    <div style="color:var(--text-muted); font-size:0.85rem;">Carte(s) scolaire(s) en cours</div>
+  <a href="/etablissement/cartes-scolaires" class="kpi-card">
+    <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M14 10h6M14 14h4"/></svg></div>
+    <div class="kpi-body"><strong>{{ counts.cartes_en_cours }}</strong><span>Carte(s) scolaire(s) en cours</span></div>
   </a>
 </div>
 
-<div class="empty-state">
-  Cet espace vous permet de suivre votre situation auprès du Bureau Exécutif National de la LECIM. Pour toute correction sur vos informations, utilisez l'espace « Mes demandes ».
+<div class="info-card" style="margin-bottom:16px;">
+  <p class="muted-line" style="margin:0;">Cet espace vous permet de suivre votre situation auprès du Bureau Exécutif National de la LECIM. Pour toute correction sur vos informations, utilisez l'espace « Mes demandes ».</p>
 </div>
 
-<a href="/etablissement/attestation/pdf" class="btn btn-gold" style="margin-top:16px; display:inline-block;">Télécharger l'attestation d'affiliation</a>
+<a href="/etablissement/attestation/pdf" class="btn btn-gold" style="display:inline-block;">Télécharger l'attestation d'affiliation</a>
 {% endblock %}

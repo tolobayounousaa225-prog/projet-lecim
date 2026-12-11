@@ -1,62 +1,85 @@
 {% extends "delegation/base.html" %}
 {% block title %}Tableau de bord{% endblock %}
 {% block content %}
-<h1 style="margin-bottom:4px;">Bienvenue, {{ user.full_name }}</h1>
-<p style="color:var(--text-muted); margin-top:0;">{{ delegation.nom }}{% if delegation.region %} — {{ delegation.region }}{% endif %}{% if user.role_local %} · {{ user.role_local }}{% endif %}</p>
+
+<div class="dash-hero">
+  <div class="dash-hero-text">
+    <span class="eyebrow">{{ greeting }}</span>
+    <h1>{{ user.full_name }}</h1>
+    <p class="sub">{{ delegation.nom }}{% if delegation.region %} — {{ delegation.region }}{% endif %}{% if user.role_local %} · {{ user.role_local }}{% endif %}</p>
+  </div>
+  <div class="dash-hero-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11Z"/></svg>
+  </div>
+</div>
 
 {% if alerte_inactivite %}
-<div class="error-box" style="margin:16px 0;">
-  Aucune réunion locale depuis {{ jours_sans_reunion }} jour(s). Pensez à en planifier une prochainement.
+<div class="pending-card" style="border-left-color: var(--gold);">
+  <div class="pending-card-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+    <strong>Aucune réunion locale depuis {{ jours_sans_reunion }} jour(s)</strong>
+  </div>
+  <p class="muted-line" style="margin-top:8px;">Pensez à en planifier une prochainement.</p>
 </div>
 {% endif %}
 
 {% if unread_messages %}
-<div class="error-box" style="margin:16px 0; background:var(--cream); border-color:var(--green); color:var(--green-dark);">
-  📩 {{ unread_messages }} message(s) non lu(s) du BEN national — <a href="/delegation/messagerie">voir la messagerie</a>.
+<div class="info-card" style="margin-bottom:24px; border-left:4px solid var(--green);">
+  <div class="info-card-label">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+    {{ unread_messages }} message(s) non lu(s) du BEN national
+  </div>
+  <p style="margin:0;"><a href="/delegation/messagerie">Voir la messagerie →</a></p>
 </div>
 {% endif %}
 
-<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:14px; margin:24px 0;">
-  <div class="form-card" style="max-width:none; text-align:center;">
-    <div style="font-size:1.6rem; font-weight:700; color:var(--green-dark);">{{ counts.reunions }}</div>
-    <div style="color:var(--text-muted); font-size:0.85rem;">Réunions locales</div>
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+    <div class="kpi-body"><strong>{{ counts.reunions }}</strong><span>Réunions locales</span></div>
   </div>
-  <div class="form-card" style="max-width:none; text-align:center;">
-    <div style="font-size:1.6rem; font-weight:700; color:var(--green-dark);">{{ counts.membres }}</div>
-    <div style="color:var(--text-muted); font-size:0.85rem;">Membres du comité local</div>
+  <div class="kpi-card">
+    <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+    <div class="kpi-body"><strong>{{ counts.membres }}</strong><span>Membres du comité local</span></div>
   </div>
-  <div class="form-card" style="max-width:none; text-align:center;">
-    <div style="font-size:1.6rem; font-weight:700; color:var(--green-dark);">{{ counts.etablissements }}</div>
-    <div style="color:var(--text-muted); font-size:0.85rem;">Établissements rattachés</div>
+  <div class="kpi-card">
+    <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M4 21h16"/><path d="M9 21v-6h6v6"/></svg></div>
+    <div class="kpi-body"><strong>{{ counts.etablissements }}</strong><span>Établissements rattachés</span></div>
   </div>
-  <div class="form-card" style="max-width:none; text-align:center;">
-    <div style="font-size:1.6rem; font-weight:700; color:var(--green-dark);">{{ taux_presence ~ "%" if taux_presence is not none else "—" }}</div>
-    <div style="color:var(--text-muted); font-size:0.85rem;">Taux de présence aux réunions</div>
+  <div class="kpi-card">
+    <div class="kpi-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-8"/><path d="M15 7h5v5"/></svg></div>
+    <div class="kpi-body"><strong>{{ taux_presence ~ "%" if taux_presence is not none else "—" }}</strong><span>Taux de présence aux réunions</span></div>
   </div>
 </div>
 
-<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:14px; margin:0 0 24px;">
-  <div class="form-card" style="max-width:none;">
-    <strong style="color:var(--green-dark); display:block; margin-bottom:6px;">Dernière réunion</strong>
+<div class="info-card-grid">
+  <div class="info-card">
+    <div class="info-card-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Dernière réunion
+    </div>
     {% if derniere_reunion %}
     <a href="/delegation/reunions/{{ derniere_reunion.id }}">{{ derniere_reunion.title }}</a>
-    <div style="color:var(--text-muted); font-size:0.85rem;">{{ derniere_reunion.date.strftime("%d/%m/%Y") }}</div>
+    <div class="muted-line">{{ derniere_reunion.date.strftime("%d/%m/%Y") }}</div>
     {% else %}
-    <span style="color:var(--text-muted);">Aucune réunion enregistrée</span>
+    <span class="muted-line">Aucune réunion enregistrée</span>
     {% endif %}
   </div>
-  <div class="form-card" style="max-width:none;">
-    <strong style="color:var(--green-dark); display:block; margin-bottom:6px;">Prochaine réunion</strong>
+  <div class="info-card">
+    <div class="info-card-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 14l2 2 4-4"/></svg>
+      Prochaine réunion
+    </div>
     {% if prochaine_reunion %}
     <a href="/delegation/reunions/{{ prochaine_reunion.id }}">{{ prochaine_reunion.title }}</a>
-    <div style="color:var(--text-muted); font-size:0.85rem;">{{ prochaine_reunion.date.strftime("%d/%m/%Y") }}</div>
+    <div class="muted-line">{{ prochaine_reunion.date.strftime("%d/%m/%Y") }}</div>
     {% else %}
-    <span style="color:var(--text-muted);">Aucune réunion à venir planifiée</span>
+    <span class="muted-line">Aucune réunion à venir planifiée</span>
     {% endif %}
   </div>
 </div>
 
-<div class="empty-state">
-  Cet espace est dédié aux tâches confiées par le Bureau Exécutif National à votre délégation régionale. L'accès à d'autres fonctionnalités du site est géré par l'administrateur principal et le 2e Vice-Président chargé de l'Intérieur.
+<div class="info-card">
+  <p class="muted-line" style="margin:0;">Cet espace est dédié aux tâches confiées par le Bureau Exécutif National à votre délégation régionale. L'accès à d'autres fonctionnalités du site est géré par l'administrateur principal et le 2e Vice-Président chargé de l'Intérieur.</p>
 </div>
 {% endblock %}

@@ -79,6 +79,9 @@ def etablissement_dashboard(
         )
         .count(),
     }
+    hour = datetime.datetime.now().hour
+    greeting = "Bonjour" if 5 <= hour < 18 else "Bonsoir"
+
     return templates.TemplateResponse(
         request,
         "etablissement/dashboard.html",
@@ -88,6 +91,7 @@ def etablissement_dashboard(
             "annee": annee,
             "cotisation": cotisation,
             "counts": counts,
+            "greeting": greeting,
             "active": "dashboard",
         },
     )
