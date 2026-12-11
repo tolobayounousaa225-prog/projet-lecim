@@ -12,6 +12,7 @@ if (window.top !== window.self) {
 
 document.addEventListener("DOMContentLoaded", function () {
   initFlashInfoBar();
+  initPrayerTimes();
   initNavToggle();
   initNavDropdowns();
   initLoginLink();
@@ -902,6 +903,73 @@ function initFlashInfoBar() {
     })
     .catch(function () {
       // API indisponible ou aucun message flash actif : la bande n'est pas affichée.
+    });
+}
+
+var PRAYER_NAMES_FR = { Fajr: "Fajr", Dhuhr: "Dhuhr", Asr: "Asr", Maghrib: "Maghrib", Isha: "Isha" };
+var PRAYER_NAMES_AR = { Fajr: "الفجر", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
+
+function initPrayerTimes() {
+  var band = document.getElementById("prayer-band");
+  var list = document.getElementById("prayer-list");
+  var dateEl = document.getElementById("prayer-band-date");
+  if (!band || !list) return;
+
+  var lang = document.documentElement.getAttribute("lang") === "ar" ? "ar" : "fr";
+  var names = lang === "ar" ? PRAYER_NAMES_AR : PRAYER_NAMES_FR;
+  var order = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+
+  function render(timings) {
+    var now = new Date();
+    var nowMinutes = now.getHours() * 60 + now.getMinutes();
+    var parsed = order.map(function (key) {
+      var parts = (timings[key] || "00:00").split(":");
+      return { key: key, minutes: parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10), label: timings[key] };
+    });
+    var nextIndex = -1;
+    for (var i = 0; i < parsed.length; i++) {
+      if (parsed[i].minutes > nowMinutes) { nextIndex = i; break; }
+    }
+    list.innerHTML = parsed
+      .map(function (p, i) {
+        return (
+          '<div class="prayer-chip' + (i === nextIndex ? " next" : "") + '">' +
+          '<span class="prayer-chip-name">' + escapeHtml(names[p.key]) + "</span>" +
+          '<span class="prayer-chip-time">' + escapeHtml(p.label) + "</span>" +
+          "</div>"
+        );
+      })
+      .join("");
+    if (dateEl) {
+      dateEl.textContent = now.toLocaleDateString(lang === "ar" ? "ar-TN" : "fr-FR", { day: "numeric", month: "long" });
+    }
+    band.style.display = "";
+  }
+
+  // Horaires calcules via l'API publique Aladhan (methode Muslim World League,
+  // coordonnees reelles d'Abidjan — "timingsByCity" renvoie une position
+  // erronee pour cette ville, verifie lors du developpement de ce widget).
+  // Mis en cache un jour en localStorage : evite un appel reseau a chaque
+  // page vue et respecte la limite de frequence de l'API publique.
+  var todayKey = new Date().toISOString().slice(0, 10);
+  var cacheKey = "lecim_prayer_times_" + todayKey;
+  var cached = null;
+  try { cached = JSON.parse(localStorage.getItem(cacheKey) || "null"); } catch (e) {}
+  if (cached) { render(cached); return; }
+
+  fetch("https://api.aladhan.com/v1/timings?latitude=5.3599517&longitude=-4.0082563&method=3&timezonestring=Africa/Abidjan")
+    .then(function (res) {
+      if (!res.ok) throw new Error("API indisponible");
+      return res.json();
+    })
+    .then(function (data) {
+      var timings = data && data.data && data.data.timings;
+      if (!timings) return;
+      try { localStorage.setItem(cacheKey, JSON.stringify(timings)); } catch (e) {}
+      render(timings);
+    })
+    .catch(function () {
+      // API externe indisponible : le widget reste simplement masque.
     });
 }
 

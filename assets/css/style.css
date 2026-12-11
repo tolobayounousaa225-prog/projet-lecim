@@ -830,6 +830,43 @@ section { padding: 80px 0; }
 .cta-band h2 { color: var(--green-dark); font-size: 1.5rem; margin-bottom: 6px; }
 .cta-band p { color: #5a4415; }
 
+/* ===== Horaires de priere (widget accueil) ===== */
+.prayer-band {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 28px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.prayer-band-head { display: flex; align-items: center; gap: 14px; }
+.prayer-band-head svg { width: 32px; height: 32px; flex-shrink: 0; stroke: var(--green); }
+.prayer-band-head strong { display: block; font-size: 1rem; color: var(--text-dark); }
+.prayer-band-head span { font-size: 0.85rem; color: var(--text-muted); text-transform: capitalize; }
+.prayer-list { display: flex; gap: 10px; flex-wrap: wrap; }
+.prayer-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  min-width: 72px;
+}
+.prayer-chip-name { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.prayer-chip-time { font-size: 0.95rem; font-weight: 800; color: var(--text-dark); margin-top: 2px; }
+.prayer-chip.next { background: linear-gradient(120deg, var(--gold), var(--gold-light)); }
+.prayer-chip.next .prayer-chip-name, .prayer-chip.next .prayer-chip-time { color: var(--green-dark); }
+
+@media (max-width: 680px) {
+  .prayer-band { flex-direction: column; text-align: center; }
+  .prayer-band-head { flex-direction: column; }
+}
+
 /* ===== Exam banner ===== */
 .exam-band {
   background: linear-gradient(120deg, var(--green-dark), var(--green));
@@ -2576,5 +2613,33 @@ body.page-fade-out { opacity: 0; transition: opacity .22s ease; }
     scroll-behavior: auto !important;
   }
   .reveal { opacity: 1; transform: none; }
+}
+
+/* ===== Mode ecran d'affichage (kiosque TV, page autonome sans en-tete/pied) ===== */
+body.kiosk-body { margin: 0; background: var(--green-dark); overflow: hidden; height: 100vh; }
+.kiosk-root { height: 100vh; display: flex; flex-direction: column; }
+.kiosk-topbar { display: flex; align-items: center; gap: 14px; padding: 20px 36px; color: var(--white); }
+.kiosk-logo { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; }
+.kiosk-brand { font-weight: 800; font-size: 1.1rem; letter-spacing: .04em; }
+.kiosk-clock { margin-left: auto; font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold-light); }
+[dir="rtl"] .kiosk-clock { margin-left: 0; margin-right: auto; }
+.kiosk-stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; padding: 20px 60px 60px; }
+.kiosk-slide { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; color: var(--white); max-width: 1100px; text-align: center; }
+.kiosk-slide.visible { opacity: 1; transform: translateY(0); }
+.kiosk-slide-tag { display: inline-block; padding: 6px 18px; border-radius: 999px; background: var(--gold); color: var(--green-dark); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 18px; }
+.kiosk-slide h2 { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; margin-bottom: 14px; }
+.kiosk-slide p { font-size: clamp(1rem, 2vw, 1.3rem); color: rgba(255,255,255,.85); line-height: 1.6; }
+.kiosk-slide-date { color: var(--gold-light) !important; font-weight: 700; margin-bottom: 10px; }
+.kiosk-slide-news { display: flex; align-items: center; gap: 40px; text-align: left; }
+.kiosk-slide-media img { width: 320px; height: 220px; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+.kiosk-slide-flash h2 { color: var(--gold-light); }
+.kiosk-empty { color: rgba(255,255,255,.8); font-size: 1.4rem; text-align: center; max-width: 600px; }
+
+[dir="rtl"] .kiosk-slide-news { text-align: right; }
+
+@media (max-width: 900px) {
+  .kiosk-slide-news { flex-direction: column; text-align: center; }
+  .kiosk-topbar { padding: 14px 20px; }
+  .kiosk-clock { font-size: 1.2rem; }
 }
 

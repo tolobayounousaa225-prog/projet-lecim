@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شاشة العرض — ليسيم</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/jpeg" href="../assets/img/logo.jpg">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="kiosk-body">
+
+<div class="kiosk-root">
+  <div class="kiosk-topbar">
+    <img src="../assets/img/logo.jpg" alt="Logo LECIM" class="kiosk-logo">
+    <span class="kiosk-brand">ليسيم</span>
+    <span class="kiosk-clock" id="kiosk-clock"></span>
+  </div>
+  <div class="kiosk-stage" id="kiosk-stage">
+    <div class="kiosk-empty">...جاري التحميل</div>
+  </div>
+</div>
+
+<script>window.LECIM_API_BASE = "https://api.lecim-ci.org";</script>
+<script src="../assets/js/kiosk.js"></script>
+</body>
+</html>
