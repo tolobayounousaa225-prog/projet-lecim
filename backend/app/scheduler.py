@@ -5,6 +5,7 @@ import logging
 
 from apscheduler.schedulers.background import BackgroundScheduler
 
+from .admin_digest import send_admin_digests
 from .backup import create_backup, email_latest_backup
 from .card_expiration import check_card_expirations
 from .courrier_reminders import check_overdue_courrier
@@ -89,8 +90,18 @@ def _run_matrice_action_reminders_job() -> None:
         logger.exception("Échec de la vérification des actions en retard dans les matrices")
 
 
+def _run_admin_digest_job() -> None:
+    try:
+        send_admin_digests()
+    except Exception:
+        logger.exception("Échec de l'envoi du digest matinal admin")
+
+
 def start() -> None:
     scheduler.add_job(_run_backup_job, "cron", hour=2, minute=0, id="daily_backup", replace_existing=True)
+    scheduler.add_job(
+        _run_admin_digest_job, "cron", hour=6, minute=45, id="daily_admin_digest", replace_existing=True
+    )
     scheduler.add_job(_run_reminders_job, "cron", hour=7, minute=0, id="daily_reminders", replace_existing=True)
     scheduler.add_job(_run_mandates_job, "cron", hour=7, minute=15, id="daily_mandates", replace_existing=True)
     scheduler.add_job(
