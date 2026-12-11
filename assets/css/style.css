@@ -8,6 +8,8 @@
   --green-light: #4f749c;
   --gold: #e0a52c;
   --gold-light: #f3c869;
+  --teal: #1b9c85;
+  --teal-light: #22b89d;
   --cream: #f4f8fb;
   --text-dark: #14232f;
   --text-muted: #58707f;
@@ -210,6 +212,16 @@ ul { list-style: none; }
   transition: background .15s ease, transform .15s ease;
 }
 .nav-utility .nav-don-link:hover { background: var(--gold-light); color: var(--green-dark); transform: translateY(-1px); }
+
+.nav-utility #nav-login-link {
+  background: var(--teal);
+  color: var(--white);
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 999px;
+  transition: background .15s ease, transform .15s ease;
+}
+.nav-utility #nav-login-link:hover { background: var(--teal-light); color: var(--white); transform: translateY(-1px); }
 
 .nav-cta { padding: 11px 26px; }
 
