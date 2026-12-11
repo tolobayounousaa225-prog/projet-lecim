@@ -87,6 +87,37 @@ def finances_dashboard(
     cotisations = db.query(models.Cotisation).all()
     nb_cotisations_impayees = sum(1 for c in cotisations if c.statut_paiement != "paye")
 
+    # Répartition des recettes (hors adhésions/cotisations) sous forme de barres
+    # horizontales — même technique SVG "faite main" que /finances/evolution,
+    # pas de dépendance JS externe.
+    categorie_rows = [
+        {"label": RECETTE_CATEGORIES.get(cat, cat), "total": total}
+        for cat, total in recettes_par_categorie
+    ]
+    categorie_rows.sort(key=lambda r: r["total"], reverse=True)
+    categorie_max = max([1] + [r["total"] for r in categorie_rows])
+    categorie_bar_width = 560
+    for r in categorie_rows:
+        r["bar_width"] = round((r["total"] / categorie_max) * categorie_bar_width)
+
+    # Mini-apercu de l'evolution pluriannuelle (6 dernieres annees) directement
+    # sur le tableau de bord, pour eviter un clic vers /finances/evolution.
+    evolution_data = multi_year_financial_summary(db)[-6:]
+    evo_width, evo_height = 640, 160
+    evo_baseline = evo_height
+    evo_max = max([1] + [d["total_entrees"] for d in evolution_data] + [d["depenses"] for d in evolution_data])
+    evo_year_width = evo_width / len(evolution_data) if evolution_data else evo_width
+    evo_bar_width = evo_year_width * 0.32
+    evo_bars = []
+    evo_labels = []
+    for i, d in enumerate(evolution_data):
+        group_x = i * evo_year_width + evo_year_width * 0.12
+        entrees_h = (d["total_entrees"] / evo_max) * evo_height
+        depenses_h = (d["depenses"] / evo_max) * evo_height
+        evo_bars.append({"x": group_x, "y": evo_baseline - entrees_h, "width": evo_bar_width, "height": entrees_h, "color": "var(--green)"})
+        evo_bars.append({"x": group_x + evo_bar_width + 4, "y": evo_baseline - depenses_h, "width": evo_bar_width, "height": depenses_h, "color": "var(--gold)"})
+        evo_labels.append({"x": group_x + evo_bar_width, "y": evo_baseline + 18, "text": d["annee"]})
+
     return templates.TemplateResponse(
         request,
         "admin/finances_dashboard.html",
@@ -102,8 +133,16 @@ def finances_dashboard(
             "solde": solde,
             "recettes_par_categorie": recettes_par_categorie,
             "categories_labels": RECETTE_CATEGORIES,
+            "categorie_rows": categorie_rows,
+            "categorie_bar_width": categorie_bar_width,
             "nb_etablissements": nb_etablissements,
             "nb_cotisations_impayees": nb_cotisations_impayees,
+            "evolution_data": evolution_data,
+            "evo_bars": evo_bars,
+            "evo_labels": evo_labels,
+            "evo_width": evo_width,
+            "evo_height": evo_height,
+            "evo_baseline": evo_baseline,
         },
     )
 
